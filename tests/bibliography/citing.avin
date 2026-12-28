@@ -1,10 +1,23 @@
-module tests.packages.text
+module bibliography
 
 // How works are cited: a page and words for each of several, a year or a name alone, authors of one last name, and
 // notes at the foot; and the lists of a chapter, of a kind and by a keyword.
-import tests.packages.documents.deep
 import texish.layout.{Content, LinkTarget}
 import texish.typeset.TypesetDocument
+
+import texish.testing.{
+  assertHas,
+  assertLacks,
+  assertListedInOrder as assertInOrder,
+  closed,
+  deep,
+  marksOn,
+  once,
+  runsIn as runsWithin,
+  settled,
+  sheetTexts,
+  stopped,
+}
 
 private val worms = raw"""
   @book{mould, author = {Darwin, Charles}, title = {The Mould: With Observations}, address = {London},

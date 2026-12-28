@@ -1,11 +1,27 @@
-module tests.packages.text
+module bibliography
 
 // The `bibliography` package: citations in both schemes, labels that settle over the passes, the list of works,
 // where each was cited, annotations, and a key that is not in the database.
 import avin.math
-import tests.engine.assertNear
-import tests.typeset.Run
 import texish.typeset.TypesetDocument
+
+import texish.testing.{
+  assertHas,
+  assertLacks,
+  assertListedInOrder as assertInOrder,
+  assertNear,
+  canvasOf,
+  ChosenFonts,
+  closed,
+  marksOn,
+  once,
+  Run,
+  runWith,
+  settled,
+  sheetTexts,
+  stopped,
+  styleOf,
+}
 
 private val works = raw"""
   @book{sicp, author = {Harold Abelson and Gerald Jay Sussman},

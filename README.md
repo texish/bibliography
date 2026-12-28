@@ -6,7 +6,13 @@
 \use{bibliography}
 ```
 
-It loads [`document`](document.md). In a book, load [`book`](book.md) before it.
+It comes with texish. A project with a manifest names it, with the version that it is set with:
+
+```sh
+texish add bibliography
+```
+
+It loads [`document`](https://github.com/texish/texish/blob/v0.0.4/docs/reference/packages/document.md). In a book, load [`book`](https://github.com/texish/texish/blob/v0.0.4/docs/reference/packages/book.md) before it.
 
 - [A small example](#a-small-example)
 - [The file of works](#the-file-of-works)
@@ -62,7 +68,7 @@ The examples of this page use this file, `refs.bib`:
 \bibliographydata{file.bib}
 ```
 
-Reads a file, which stands beside the document, or in a [project](../projects.md#naming-files) where its path from the root says. It may be written more than once, for several files, and stands before the first citation. Programs that keep references export such files.
+Reads a file, which stands beside the document, or in a [project](https://github.com/texish/texish/blob/v0.0.4/docs/reference/projects.md#naming-files) where its path from the root says. It may be written more than once, for several files, and stands before the first citation. Programs that keep references export such files.
 
 The file may hold more works than are cited; only the cited ones are printed.
 
@@ -161,7 +167,7 @@ Several lists may stand in one document:
 
 ## Settings and styles
 
-[Styling](../../styling.md) explains the names.
+[Styling](https://github.com/texish/texish/blob/v0.0.4/docs/reference/../styling.md) explains the names.
 
 | Name | What it is | Default |
 |---|---|---|
@@ -262,4 +268,4 @@ a macro of that name before `\bibliographydata`, or change the file. It is said 
 
 - It does not write or change the file of works.
 - It does not read the style files of BibTeX or biblatex. The three schemes and the settings above are what there is.
-- `\cite` of [`document`](document.md#a-list-of-references), with `thebibliography` written by hand, is replaced by that of this package.
+- `\cite` of [`document`](https://github.com/texish/texish/blob/v0.0.4/docs/reference/packages/document.md#a-list-of-references), with `thebibliography` written by hand, is replaced by that of this package.

@@ -1,9 +1,7 @@
-module tests.packages.text
+module bibliography
 
 // Changing how citations and the list of works look: each style, setting and layout alone, with everything else left as
 // it was. docs/styling.md says what the names are.
-import tests.engine.assertNear
-import tests.typeset.Run
 
 import texish.testing.{
   assertShifted as assertMoved,
@@ -13,6 +11,11 @@ import texish.testing.{
   spotOn as spot,
   styledMarks as marksOf,
   styleMark as marked,
+}
+
+import texish.testing.{
+  assertHas, assertLacks, assertNear, ChosenFonts, marksOn, once, Run, settled, sheetTexts, stopped,
+  styleOf
 }
 
 private val shelf = raw"""
