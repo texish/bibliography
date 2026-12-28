@@ -167,7 +167,7 @@ Several lists may stand in one document:
 
 ## Settings and styles
 
-[Styling](https://github.com/texish/texish/blob/v0.0.4/docs/reference/../styling.md) explains the names.
+[Styling](https://github.com/texish/texish/blob/v0.0.4/docs/styling.md) explains the names.
 
 | Name | What it is | Default |
 |---|---|---|
