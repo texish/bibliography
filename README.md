@@ -12,7 +12,7 @@ It comes with texish. A project with a manifest names it, with the version that 
 texish add bibliography
 ```
 
-It loads [`document`](https://github.com/texish/texish/blob/v0.0.4/docs/reference/packages/document.md). In a book, load [`book`](https://github.com/texish/texish/blob/v0.0.4/docs/reference/packages/book.md) before it.
+It loads [`document`](https://github.com/texish/texish/blob/v0.0.4/docs/reference/packages/document.md). In a book, load [`book`](https://github.com/texish/book/blob/v1.0.0/README.md) before it.
 
 - [A small example](#a-small-example)
 - [The file of works](#the-file-of-works)
