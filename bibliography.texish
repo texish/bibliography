@@ -1,13 +1,13 @@
 // bibliography — citations and lists of works drawn from a BibTeX or biblatex database. A whole one:
 //
-//     \use{document}
-//     \use{bibliography}
-//     \bibliographydata{refs.bib}
+//     \usepackage{document}
+//     \usepackage{bibliography}
+//     \addbibresource{refs.bib}
 //
 //     Worms are deaf \cite[27]{darwin1881}, as \citet{hensen1877} knew.
 //     Others heard it differently \cite{see @darwin1881, 12; @hensen1877, 30}.
 //
-//     \printbibliography backreferences:on
+//     \printbibliography[backreferences]
 //
 // The entries live in a .bib file beside the document, the format every reference manager
 // exports, rather than in the text. The engine reads it (readbibtex) and hands back plain
@@ -28,30 +28,30 @@
 // at all; a list that would be empty, and why; a field of an entry that nothing prints. That a work of the database is
 // not cited is no mistake, as one database serves many documents.
 
-\use{document}
+\usepackage{document}
 
 // ---- Settings ------------------------------------------------------------------
 // \citationscheme{…} chooses how works are cited:
 //     authoryear   (Darwin 1881, 27)
-//     numeric      [3, 27]. The list is sorted by author, or with \citationscheme order:citation {numeric}
+//     numeric      [3, 27]. The list is sorted by author, or with \citationscheme[order=citation]{numeric}
 //                  in the order in which the works are first cited
 //     notes        a note at the foot of the page, in full the first time and short after it
 //
 //     citationnames                how many authors a citation names before it shortens to "et al.": two, so three or
 //                                  more read "Felleisen et al."
 //     bibliographymaxnames         how many an entry names. Of more it has the first bibliographyminnames and "et al."
-//     bibliographysortparticles    on sorts van Rhee under V, as "van Rhee, Guido"; off under R, as "Rhee, Guido van".
+//     bibliographysortparticles    true sorts van Rhee under V, as "van Rhee, Guido"; false under R, as "Rhee, Guido van".
 //                                  A sortname in the entry sorts one name in its own way
 //     bibliographyarticles         the articles of languages, by their tags. A work with no names is sorted by its title, and
 //                                  a title without the article it begins with: The Tempest under T, "Der Prozess" under P.
 //                                  They are those of the language that the entry names in its field langid, or else of the
 //                                  document. A sorttitle in the entry sorts one title in its own way
 //     bibliographybackreferences, bibliographyannotations
-//                                  on has them in every list; \printbibliography can also ask for either
-//     bibliographyjustified        on has the list justified. It is ragged right, its annotations too: an address has
+//                                  true has them in every list; \printbibliography can also ask for either
+//     bibliographyjustified        true has the list justified. It is ragged right, its annotations too: an address has
 //                                  few places to break, and in justified lines the one before it would be stretched to
 //                                  the measure whatever was left on it
-//     bibliographyibid             on has "Ibid." for a note on the same work as the note before it
+//     bibliographyibid             true has "Ibid." for a note on the same work as the note before it
 //     bibliographynotesrestart     chapter gives a work in full again in the first note of each chapter, document only once
 //     bibliographylanguages        the languages that an entry may name in its field langid, with their tags. The title of
 //                                  such a work, and that of the journal or the book it is in, is divided at the ends of
@@ -61,11 +61,11 @@
 \global\set citationnames {2}
 \global\set bibliographymaxnames {10}
 \global\set bibliographyminnames {7}
-\global\set bibliographysortparticles {on}
-\global\set bibliographybackreferences {off}
-\global\set bibliographyannotations {off}
-\global\set bibliographyjustified {off}
-\global\set bibliographyibid {off}
+\global\set bibliographysortparticles {true}
+\global\set bibliographybackreferences {false}
+\global\set bibliographyannotations {false}
+\global\set bibliographyjustified {false}
+\global\set bibliographyibid {false}
 \global\set bibliographynotesrestart {document}
 \global\set bibliographylanguages {\map{
   afrikaans af american en-us austrian de brazil pt brazilian pt british en-gb bulgarian bg catalan ca croatian hr
@@ -89,38 +89,38 @@
 // The words the package prints itself, for another language. \bibliographyinnote{in a note}{in a list}
 // chooses between the short form of a note and the full one of a list. In a list the word
 // that begins a sentence is given its capital there.
-\def bibliographyinnote note list {\if {bibIsNote}\note\else\list\fi}
-\def bibliographyandname {and}
-\def bibliographyetalname {et al.}
-\def bibliographyeditorname {ed.}
-\def bibliographyeditorsname {eds.}
-\def bibliographytranslatorname {trans.}
-\def bibliographyinname {in}
-\def bibliographybyname {by}
-\def bibliographyeditedbyname {\bibliographyinnote{ed.}{edited by}}
-\def bibliographytranslatedbyname {\bibliographyinnote{trans.}{translated by}}
-\def bibliographyeditedtranslatedbyname {\bibliographyinnote{ed. and trans.}{edited and translated by}}
-\def bibliographyannotatedbyname {\bibliographyinnote{annot.}{annotated by}}
-\def bibliographycommentarybyname {with a commentary by}
-\def bibliographyintroductionbyname {with an introduction by}
-\def bibliographyforewordbyname {with a foreword by}
-\def bibliographyafterwordbyname {with an afterword by}
-\def bibliographyeditionname {ed.}
-\def bibliographyvolumename {vol.}
-\def bibliographyvolumesname {vols.}
-\def bibliographyofname {of}
-\def bibliographynumbername {no.}
-\def bibliographychaptername {chap.}
-\def bibliographyfirstpublishedname {first published}
-\def bibliographyaccessedname {accessed}
-\def bibliographynodatename {n.d.}
-\def bibliographycitedpagename {Cited on page}
-\def bibliographycitedpagesname {Cited on pages}
-\def bibliographyibidname {Ibid.}
-\def bibliographymonthname n {\the{\seq{January February March April May June July August September October November December}[n]}}
+\newcommand{\bibliographyinnote}[note, list]{\if {bibIsNote}\note\else\list\fi}
+\newcommand{\bibliographyandname}{and}
+\newcommand{\bibliographyetalname}{et al.}
+\newcommand{\bibliographyeditorname}{ed.}
+\newcommand{\bibliographyeditorsname}{eds.}
+\newcommand{\bibliographytranslatorname}{trans.}
+\newcommand{\bibliographyinname}{in}
+\newcommand{\bibliographybyname}{by}
+\newcommand{\bibliographyeditedbyname}{\bibliographyinnote{ed.}{edited by}}
+\newcommand{\bibliographytranslatedbyname}{\bibliographyinnote{trans.}{translated by}}
+\newcommand{\bibliographyeditedtranslatedbyname}{\bibliographyinnote{ed. and trans.}{edited and translated by}}
+\newcommand{\bibliographyannotatedbyname}{\bibliographyinnote{annot.}{annotated by}}
+\newcommand{\bibliographycommentarybyname}{with a commentary by}
+\newcommand{\bibliographyintroductionbyname}{with an introduction by}
+\newcommand{\bibliographyforewordbyname}{with a foreword by}
+\newcommand{\bibliographyafterwordbyname}{with an afterword by}
+\newcommand{\bibliographyeditionname}{ed.}
+\newcommand{\bibliographyvolumename}{vol.}
+\newcommand{\bibliographyvolumesname}{vols.}
+\newcommand{\bibliographyofname}{of}
+\newcommand{\bibliographynumbername}{no.}
+\newcommand{\bibliographychaptername}{chap.}
+\newcommand{\bibliographyfirstpublishedname}{first published}
+\newcommand{\bibliographyaccessedname}{accessed}
+\newcommand{\bibliographynodatename}{n.d.}
+\newcommand{\bibliographycitedpagename}{Cited on page}
+\newcommand{\bibliographycitedpagesname}{Cited on pages}
+\newcommand{\bibliographyibidname}{Ibid.}
+\newcommand{\bibliographymonthname}[n]{\the{\seq{January February March April May June July August September October November December}[n]}}
 // A date of which some parts may be empty, and 3 as "3rd", for an edition.
-\def bibliographydatelayout year month day {\bibliographyglue{bibliographyglue(month, bibliographytie, day)}{\if {given(day)}{, }\else{ }\fi}{year}}
-\def bibliographyordinal n {
+\newcommand{\bibliographydatelayout}[year, month, day]{\bibliographyglue{bibliographyglue(month, bibliographytie, day)}{\if {given(day)}{, }\else{ }\fi}{year}}
+\newcommand{\bibliographyordinal}[n]{
   \set bibM = {n % 100}
   \set bibM {\if {10 < bibM < 14}0\else\the{n % 10}\fi}
   \cat{\n}{\if {bibM = 1}st\else\if {bibM = 2}nd\else\if {bibM = 3}rd\else th\fi\fi\fi}
@@ -139,7 +139,7 @@
 //     \citationsep                        between two works
 //
 //     \bibliographyentrystyle             an entry of the list, before anything of it is set (nothing).
-//                                         \addto bibliographyentrystyle {\small} has the list in small type
+//                                         \addto\bibliographyentrystyle{\small} has the list in small type
 //     bibliographyentryabove              the space above each but the first, which the heading's own space parts from it
 //     bibliographyentryhang               how much further in the run-over lines of an entry without a number are
 //     bibliographyentryindent             by number, how far in the entries are, the numbers to their left:
@@ -154,41 +154,41 @@
 //     \bibliographylinkstyle              the address of an entry (the typewriter face)
 //     \bibliographyquoteopen, \bibliographyquoteclose, \bibliographyinnerquoteopen, \bibliographyinnerquoteclose
 //                                         the quotation marks, and those within them
-//     bibliographyquotestops              on has a full stop or a comma before the closing mark, off after it
+//     bibliographyquotestops              true has a full stop or a comma before the closing mark, false after it
 //
 //     \bibliographyannotationstyle        an annotation (a size smaller)
 //     bibliographyannotationabove         the space above it, which sets it apart from the entry it describes
 //     bibliographyannotationindent        how much further in it is than the entry's run-over lines
 //
 // The layouts are further down, under "Formatting an entry".
-\def citationstyle {}
-\def citationopen {\if {bibNumeric}[\else(\fi}
-\def citationclose {\if {bibNumeric}]\else)\fi}
-\def citationyearsep {~}
-\def citationnotesep {, }
-\def citationsep {; }
+\newcommand{\citationstyle}{}
+\newcommand{\citationopen}{\if {bibNumeric}[\else(\fi}
+\newcommand{\citationclose}{\if {bibNumeric}]\else)\fi}
+\newcommand{\citationyearsep}{~}
+\newcommand{\citationnotesep}{, }
+\newcommand{\citationsep}{; }
 
-\def bibliographyentrystyle {}
+\newcommand{\bibliographyentrystyle}{}
 \global\set bibliographyentryabove {2pt plus 1pt}
 \global\set bibliographyentryhang {18}
-\def bibliographyentryindent {
+\newcommand{\bibliographyentryindent}{
   \setbox bibNumberBox \hbox{\inplace\bibliographyentrynumberstyle[\numeral{\bibHighest}]}
   \the{max(listindent, wd("bibNumberBox") + bibliographyentrynumbersep)}
 }
-\def bibliographyentrynumberstyle {}
+\newcommand{\bibliographyentrynumberstyle}{}
 \global\set bibliographyentrynumbersep {5}
 
-\def bibliographyauthorsstyle {}
-\def bibliographytitlestyle {\itshape}
-\def bibliographyparttitlestyle {}
-\def bibliographylinkstyle {\ttfamily}
-\def bibliographyquoteopen {“}
-\def bibliographyquoteclose {”}
-\def bibliographyinnerquoteopen {‘}
-\def bibliographyinnerquoteclose {’}
-\global\set bibliographyquotestops {on}
+\newcommand{\bibliographyauthorsstyle}{}
+\newcommand{\bibliographytitlestyle}{\itshape}
+\newcommand{\bibliographyparttitlestyle}{}
+\newcommand{\bibliographylinkstyle}{\ttfamily}
+\newcommand{\bibliographyquoteopen}{“}
+\newcommand{\bibliographyquoteclose}{”}
+\newcommand{\bibliographyinnerquoteopen}{‘}
+\newcommand{\bibliographyinnerquoteclose}{’}
+\global\set bibliographyquotestops {true}
 
-\def bibliographyannotationstyle {\small}
+\newcommand{\bibliographyannotationstyle}{\small}
 \global\set bibliographyannotationabove {2pt plus 1pt}
 \global\set bibliographyannotationindent {12}
 
@@ -203,47 +203,47 @@
 \global\set bibHighest {0}
 \global\set bibIsNote {}
 
-\whenused{book}{\addto chapter {\global\set bibChapter = {bibChapter + 1}\global\set bibNoteLast {-1}}}
+\whenused{book}{\addto\chapter{\global\set bibChapter = {bibChapter + 1}\global\set bibNoteLast {-1}}}
 
 // ---- What is said of mistakes ------------------------------------------------------
 // bibCommand is the command that is being carried out, and a message begins with it. \bibSetting{name}{words} is the value
 // of a setting, which is one of the words.
 \global\set bibCommand {cite}
-\def bibSay what {\textbackslash\bibCommand: \what}
-\def bibSetting setting possible {
-  \set bibValue {\usename{\setting}}
+\newcommand{\bibSay}[what]{\textbackslash\bibCommand: \what}
+\newcommand{\bibSetting}[setting, possible]{
+  \set bibValue {\UseName{\setting}}
   \if {bibValue not in words(possible)}
     \error{\setting{} is \replace{\possible}{ }{ or }, not '\bibValue'}
   \fi
 }
-\def bibCheckSettings {
-  \for\bibX{\words{sortparticles backreferences annotations justified ibid quotestops}}{\bibSetting{bibliography\bibX}{on off}}
+\newcommand{\bibCheckSettings}{
+  \for\bibX{\words{sortparticles backreferences annotations justified ibid quotestops}}{\bibSetting{bibliography\bibX}{true false}}
   \bibSetting{bibliographynotesrestart}{document chapter}
 }
-\def bibCheckOption option value possible {
+\newcommand{\bibCheckOption}[option, value, possible]{
   \if {value not in words(possible)}
-    \error{\bibSay{\option: is \replace{\possible}{ }{ or }, not '\value'}}
+    \error{\bibSay{\option{} is \replace{\possible}{ }{ or }, not '\value'}}
   \fi
 }
 
-\def bibliographydata file {
+\newcommand{\addbibresource}[file]{
   \for\bibliographywork{\readbibtex{\file}}{\global\mapset bibWorks {\bibliographywork.key} {\bibliographywork.value}}
 }
 
-\def citationscheme [order:author] scheme {
+\newcommand{\citationscheme}[order=author, scheme]{
   \if {scheme not in words("authoryear numeric notes")}
     \error{\textbackslash{}citationscheme: there is no scheme '\scheme'; there are authoryear, numeric and notes}
   \fi
   \if {order not in words("author citation")}
-    \error{\textbackslash{}citationscheme: order: is author or citation, not '\order'}
+    \error{\textbackslash{}citationscheme: order is author or citation, not '\order'}
   \fi
   \global\set bibSchemeName {\scheme}
   \global\set bibOrder {\order}
 }
 
-\def bibAuthorYear {\the{bibSchemeName = "authoryear"}}
-\def bibNumeric {\the{bibSchemeName = "numeric"}}
-\def bibNotes {\the{bibSchemeName = "notes"}}
+\newcommand{\bibAuthorYear}{\the{bibSchemeName = "authoryear"}}
+\newcommand{\bibNumeric}{\the{bibSchemeName = "numeric"}}
+\newcommand{\bibNotes}{\the{bibSchemeName = "notes"}}
 
 // ---- Text ------------------------------------------------------------------------
 // bibliographyput sets a computed text word by word with a real space between — as a value set
@@ -254,7 +254,7 @@
 //
 // A formula in a field reaches the package as it was written, $\pi$, between two marks
 // that no other text has, bibMathOn and bibMathOff, and bibliographyput sets it as a formula. A
-// command of the document, {\typeface{gentium}Zeta}, is between the same marks, as source without the
+// command of the document, {\fontspec{Gentium Plus}Zeta}, is between the same marks, as source without the
 // dollar signs, and is carried out there. A
 // dollar sign that is not between them is the character. So a macro that sets a field
 // sets it through bibliographyput, and one that compares or sorts fields uses bibPlain, which is
@@ -271,7 +271,7 @@
 \global\set bibFaceOn {\chr{64978}}
 \global\set bibFaceNamed {\chr{64979}}
 \global\set bibFaceOff {\chr{64980}}
-\def bibliographyput v {
+\newcommand{\bibliographyput}[v]{
   \if {bibFaceOn in v}
     \set bibFaces {\seq{}}
     \set bibFaceOns {\split{\v}{\bibFaceOn}}
@@ -284,7 +284,7 @@
 // The beginning of a face, up to the next one: its text, then what follows each end of a
 // face there is before that. bibFaces is the faces the text is in, outermost
 // first, which the next beginning goes on from.
-\def bibPutFace p {
+\newcommand{\bibPutFace}[p]{
   \set bibFaceP {\p}
   \keep\set bibFaces = {append(bibFaces, bibFaceP[1])}
   \set bibFaceOffs = {split(bibFaceP[2], bibFaceOff)}
@@ -294,7 +294,7 @@
     \bibPutFaced{\the{bibFaceOffs[bibFaceJ]}}
   }
 }
-\def bibPutFaced t {{
+\newcommand{\bibPutFaced}[t]{{
   \scantokens{\join{\transform\bibFace{\bibFaces}{\cat{\chr{92}}{\bibFace}}}{ }}
   \set bibFaceT {\t}
   \if {given(bibFaceT)}
@@ -302,7 +302,7 @@
     \bibPutText{\bibFaceT}
   \fi
 }}
-\def bibPutText v {
+\newcommand{\bibPutText}[v]{
   \if {bibMathOn in v}
     \set bibF {\split{\v}{\bibMathOn}}
     \bibPutWords{\the{bibF[1]}}
@@ -313,7 +313,7 @@
 }
 // A formula and the text after it. The text on either side may touch it, as in $k$-ary,
 // so a space at an end of a text is set where it is written.
-\def bibPutFormula p {
+\newcommand{\bibPutFormula}[p]{
   \set bibFp {\p}
   \scantokens{\the{bibFp[1]}}
   \set bibFt = {bibFp[2]}
@@ -323,7 +323,7 @@
   \fi
 }
 \global\set bibBlank {\chr{32}}
-\def bibPutWords v {
+\newcommand{\bibPutWords}[v]{
   \set bibW {\words{\v}}
   \set bibWn {\size{\bibW}}
   \if {bibWn}
@@ -331,7 +331,7 @@
     \if {last(v) = bibBlank}\space\fi
   \fi
 }
-\def bibPutWord w {
+\newcommand{\bibPutWord}[w]{
   \if {bibliographytie in w}
     \set bibT {\split{\w}{\bibliographytie}}
     \for\bibTi{\range{1}{\size{\bibT}}}{\if {bibTi > 1}~\fi\bibPutPiece{\the{bibT[bibTi]}}}
@@ -341,7 +341,7 @@
 }
 // The dashes of an entry's prose are dashes already, so two hyphens together are part of
 // an address; a box around the second keeps them from being set as a dash.
-\def bibPutPiece w {
+\newcommand{\bibPutPiece}[w]{
   \if {"--" in w}
     \set bibH {\split{\w}{--}}
     \for\bibHi{\range{1}{\size{\bibH}}}{\if {bibHi > 1}-\mbox{-}\fi\the{bibH[bibHi]}}
@@ -350,7 +350,7 @@
   \fi
 }
 
-\def bibUnfaced v {
+\newcommand{\bibUnfaced}[v]{
   \if {bibFaceOn in v}
     \set bibFaceOns {\split{\v}{\bibFaceOn}}
     \set bibFaceTs {\transform\bibFaceP{\slice{\bibFaceOns}{2}{\size{\bibFaceOns}}}{split(bibFaceP, bibFaceNamed)[2]}}
@@ -359,7 +359,7 @@
     \v
   \fi
 }
-\def bibPlain v {
+\newcommand{\bibPlain}[v]{
   \set bibV {\bibUnfaced{\v}}
   \if {bibMathOn in bibV}
     \set bibF {\split{\bibV}{\bibMathOn}}
@@ -369,10 +369,10 @@
     \bibV
   \fi
 }
-\def bibPlainFormula p {
+\newcommand{\bibPlainFormula}[p]{
   \if {startswith(p[1], chr(36))}\bibPlainMath{\p}\else\cat{\join{\seq{{\scantokens{\the{p[1]}}}}}{}}{\the{p[2]}}\fi
 }
-\def bibPlainMath p {
+\newcommand{\bibPlainMath}[p]{
   \set bibFm {\filter\bibFc{\split{\the{p[1]}}{}}{bibFc not in bibMarkup}}
   \cat{\join{\bibFm}{}}{\the{p[2]}}
 }
@@ -380,10 +380,10 @@
 \global\set bibMarkup {\transform\bibFc{\words{36 92 94 95 123 125}}{\chr{\bibFc}}}
 
 // A field as a text, empty where the entry does not have it.
-\def bibText t {\if {given(t)}\t\fi}
+\newcommand{\bibText}[t]{\if {given(t)}\t\fi}
 
 // Two texts with a separator between them, where there are both. Between a word and its number it is a tie, \bibliographytie.
-\def bibliographyglue a= sep b= {
+\newcommand{\bibliographyglue}[a: value, sep, b: value]{
   \if {given(a)}
     \if {given(b)}\cat{\a}{\cat{\sep}{\b}}\else\a\fi
   \else
@@ -392,7 +392,7 @@
 }
 
 // Names in a row: "A", "A and B", "A, B, and C", and with others after them "A, B, et al.".
-\def bibRow names others {
+\newcommand{\bibRow}[names, others]{
   \set bibRn {\names}
   \set bibRc {\size{\bibRn}}
   \if {given(others)}
@@ -405,11 +405,11 @@
     \fi
   \fi
 }
-\def bibEtAl {\replace{\bibliographyetalname}{ }{\bibliographytie}}
+\newcommand{\bibEtAl}{\replace{\bibliographyetalname}{ }{\bibliographytie}}
 
-\def bibCapital t {
+\newcommand{\bibCapital}[t]{
   \set bibCt {\bibText{\t}}
-  \if {given(bibCt)}\cat{\upcase{\the{bibCt[1]}}}{\slice{\bibCt}{2}{\size{\bibCt}}}\fi
+  \if {given(bibCt)}\cat{\MakeUppercase{\the{bibCt[1]}}}{\slice{\bibCt}{2}{\size{\bibCt}}}\fi
 }
 
 // ---- Names ---------------------------------------------------------------------
@@ -417,16 +417,16 @@
 // a map of first, initials, von, last and jr. In a citation an author is "von Last"; in the
 // list the first author is inverted, "Last, First", and the rest are "First Last", as in
 // "Abelson, Harold, and Gerald Jay Sussman".
-\def bibVonLast n= {\set bibN {\n}\bibliographyglue{bibN.von}{ }{bibN.last}}
+\newcommand{\bibVonLast}[n: value]{\set bibN {\n}\bibliographyglue{bibN.von}{ }{bibN.last}}
 
-\def bibFullName n= {
+\newcommand{\bibFullName}[n: value]{
   \set bibN {\n}
   \bibliographyglue{bibliographyglue(bibN.first, " ", bibVonLast(bibN))}{, }{bibN.jr}
 }
 
-\def bibInvertedName n= {
+\newcommand{\bibInvertedName}[n: value]{
   \set bibN {\n}
-  \if {bibliographysortparticles = "on"}
+  \if {bibliographysortparticles}
     \bibliographyglue{bibliographyglue(bibVonLast(bibN), ", ", bibN.first)}{, }{bibN.jr}
   \else
     \bibliographyglue{bibliographyglue(bibN.last, ", ", bibliographyglue(bibN.first, " ", bibN.von))}{, }{bibN.jr}
@@ -434,7 +434,7 @@
 }
 
 // The names of a list as an entry has them, the first inverted where `inverted` is 1.
-\def bibNameList list others inverted {
+\newcommand{\bibNameList}[list, others, inverted]{
   \set bibL {\list}
   \set bibX {\bibText{\others}}
   \if {size(bibL) > bibliographymaxnames}
@@ -461,21 +461,21 @@
 
 // Who a work goes under: its authors, or else its editors, or else its translators. bibWho is the
 // name of the field that has them, or nothing.
-\def bibWhoOf c {
+\newcommand{\bibWhoOf}[c]{
   \set bibC {\c}
   \if {given(bibC.authors)}authors\else\if {given(bibC.editors)}editors\else\if {given(bibC.translators)}translators\fi\fi\fi
 }
 
-\def bibFieldOf c name {\set bibFm {\c}\the{bibFm[name]}}
+\newcommand{\bibFieldOf}[c, name]{\set bibFm {\c}\the{bibFm[name]}}
 
 // Whether two names of one last name may be one person's: the first letters of one begin those of the other,
 // and the first names agree unless one of them is only written with letters.
-\def bibSameLetters a b {
+\newcommand{\bibSameLetters}[a, b]{
   \set bibPa {\a}
   \set bibPb {\b}
   \if {startswith(bibPa.initials, bibPb.initials)}1\else\if {startswith(bibPb.initials, bibPa.initials)}1\else0\fi\fi
 }
-\def bibSameFirst a b {
+\newcommand{\bibSameFirst}[a, b]{
   \set bibPa {\a}
   \set bibPb {\b}
   \if {bibPa.first = bibPa.initials}1\else
@@ -486,7 +486,7 @@
 
 // A name in a citation: the last name, with initials where another of the works cited is by someone else of that
 // name, and with the first name where the initials are the same.
-\def bibCiteName n {
+\newcommand{\bibCiteName}[n]{
   \set bibNn {\n}
   \set bibNl {\bibVonLast{bibNn}}
   \set bibNo {\if {bibNl in bibPersons}\the{bibPersons[bibNl]}\else\seq{}\fi}
@@ -498,7 +498,7 @@
 // The names a citation shows: up to citationnames of them, or the first and "et al.", and where there are none the
 // shortauthor, the organization or the title, in the style it has in the list. "et al." is tied to the name and
 // within itself, so a line never ends after the name or after "et".
-\def bibCiteNameOf k {
+\newcommand{\bibCiteNameOf}[k]{
   \set bibC = {bibWorks[k]}
   \if {given(bibC.shortauthor)}
     \bibC.shortauthor
@@ -517,7 +517,7 @@
 }
 
 // The title a citation has, in its style and quotation marks.
-\def bibShortTitle c {
+\newcommand{\bibShortTitle}[c]{
   \set bibC {\c}
   \set bibSt {\if {given(bibC.shorttitle)}\bibC.shorttitle\else\if {given(bibC.title)}\bibC.title\fi\fi}
   \if {given(bibSt)}
@@ -530,13 +530,13 @@
   \fi
 }
 
-\def bibYear k {
+\newcommand{\bibYear}[k]{
   \set bibC = {bibWorks[k]}
   \if {given(bibC.year)}\bibC.year\else\bibliographynodatename\fi
 }
 
 // The year as cited, with its letter.
-\def bibYearLabel k {\cat{\bibYear{\k}}{\if {k in bibLetters}\the{bibLetters[k]}\fi}}
+\newcommand{\bibYearLabel}[k]{\cat{\bibYear{\k}}{\if {k in bibLetters}\the{bibLetters[k]}\fi}}
 
 // ---- What the whole document cites -----------------------------------------------
 // The works that are told apart from one another are those cited anywhere in the document and those
@@ -551,11 +551,11 @@
 \global\set bibPersons {\map{}}
 \global\set bibLetters {\map{}}
 
-\def bibKnow k {\if {k in bibWorks}\global\mapset bibKnown {\k} {1}\fi}
-\def bibKnowLine lvl num ttl pg {\bibKnow{\ttl}}
-\def bibListedLine lvl num ttl pg {\global\set bibLists {1}\bibKnow{\ttl}}
+\newcommand{\bibKnow}[k]{\if {k in bibWorks}\global\mapset bibKnown {\k} {1}\fi}
+\newcommand{\bibKnowLine}[lvl, num, ttl, pg]{\bibKnow{\ttl}}
+\newcommand{\bibListedLine}[lvl, num, ttl, pg]{\global\set bibLists {1}\bibKnow{\ttl}}
 
-\def bibStudyPerson n {
+\newcommand{\bibStudyPerson}[n]{
   \set bibSp {\n}
   \if {given(bibSp.first)}
     \set bibSl {\bibVonLast{bibSp}}
@@ -565,11 +565,11 @@
   \fi
 }
 
-\def bibStudy {
+\newcommand{\bibStudy}{
   \if {bibStudied = -1}
     \bibCheckSettings
-    \contentslist optional:on {bibliographycited}{bibKnowLine}
-    \contentslist optional:on {bibliographylisted}{bibListedLine}
+    \contentslist[optional]{bibliographycited}{bibKnowLine}
+    \contentslist[optional]{bibliographylisted}{bibListedLine}
     \if {size(bibKnown) > 0 and bibLists = 0 and not bibNotes}
       \warning{\bibSay{the document has no list of the works it cites; \textbackslash{}printbibliography sets one}}
     \fi
@@ -624,17 +624,17 @@
 // In a footnote a note is not set in another: what it would say is part of the footnote.
 
 // bibItems is what is cited, a map for each work of its key and of the words before and after it.
-\def bibItem before key after {
+\newcommand{\bibItem}[before, key, after]{
   \global\set bibItems {\append{\bibItems}{\map{before {\before} key {\key} after {\after}}}}
 }
-\def bibAfterLast sep note {
+\newcommand{\bibAfterLast}[sep, note]{
   \set bibIl {\last{\bibItems}}
   \set bibIa {\bibliographyglue{bibIl.after}{\sep}{note}}
   \mapset bibIl {after} {\bibIa}
   \global\set bibItems {\put{\bibItems}{\size{\bibItems}}{\bibIl}}
 }
 
-\def bibRead note keys {
+\newcommand{\bibRead}[note, keys]{
   \global\set bibItems {\seq{}}
   \set bibRaw {\detokenize{\keys}}
   \if {"@" in bibRaw}
@@ -647,7 +647,7 @@
 }
 // The words before, the key up to a comma or a space, and what follows the comma. A part without a key belongs to the
 // work before it.
-\def bibReadPart part {
+\newcommand{\bibReadPart}[part]{
   \set bibPp {\part}
   \set bibPi {\indexof{\bibPp}{@}}
   \if {bibPi = 0}
@@ -663,7 +663,7 @@
 }
 
 // Files a work as cited here, in the document and in its chapter.
-\def bibCiting k {
+\newcommand{\bibCiting}[k]{
   \global\mapset bibCited {\k} {1}
   \global\mapset bibChapterCited {\cat{\bibChapter}{\cat{|}{\k}}} {1}
   \addcontentsline{bibliographycited}{1}{}{\k}
@@ -671,17 +671,17 @@
 }
 
 // What may have been meant by a key that is in no database, or why none is.
-\def bibMeant k {
-  \if {size(bibWorks) = 0}, as there is no \textbackslash{}bibliographydata\{…\} before it\else
+\newcommand{\bibMeant}[k]{
+  \if {size(bibWorks) = 0}, as there is no \textbackslash{}addbibresource\{…\} before it\else
     \set bibNe {\nearname{\k}{\keys{\bibWorks}}}
     \if {given(bibNe)}; did you mean '\bibNe'?\fi
   \fi
 }
-\def bibMissing k {
+\newcommand{\bibMissing}[k]{
   {\bfseries\bibliographyput{\k}?}
   \bibWarnMissing{\k}
 }
-\def bibWarnMissing k {
+\newcommand{\bibWarnMissing}[k]{
   \if {k not in bibWarned}
     \global\mapset bibWarned {\k} {1}
     \warning{\bibSay{'\k' is not in the bibliography\bibMeant{\k}}}
@@ -689,7 +689,7 @@
 }
 
 // The label a work has in the list of the chapter, or else in that of the document; nothing where it is in neither yet.
-\def bibLabelOf k= {
+\newcommand{\bibLabelOf}[k: value]{
   \set bibLa {work:\bibChapter:\k}
   \if {haslabel(bibLa)}
     \bibLa
@@ -698,14 +698,14 @@
     \if {haslabel(bibLa)}\bibLa\fi
   \fi
 }
-\def bibNumberOf k= {\set bibLb {\bibLabelOf{k}}\if {given(bibLb)}\ref{\bibLb}\else??\fi}
+\newcommand{\bibNumberOf}[k: value]{\set bibLb {\bibLabelOf{k}}\if {given(bibLb)}\ref{\bibLb}\else??\fi}
 // The number or the year of a work, which leads to its entry. A work that is in none of the lists is said once; in notes
 // a work is in full where it is cited first.
 \global\set bibUnlisted {\map{}}
-\def bibLinked k text {
+\newcommand{\bibLinked}[k, text]{
   \set bibLb {\bibLabelOf{k}}
   \if {given(bibLb)}
-    \hyperlink optional:on {ref:\bibLb}{\bibliographyput{\text}}
+    \hyperlink[optional]{ref:\bibLb}{\bibliographyput{\text}}
   \else
     \bibliographyput{\text}
     \if {bibLists = 1 and not bibNotes and k not in bibUnlisted}
@@ -717,14 +717,14 @@
 // Whether there are lists in the document, by the pass before.
 \global\set bibLists {0}
 
-\def bibPutBefore {
+\newcommand{\bibPutBefore}{
   \if {given(bibIt.before)}
     \scantokens{\if {bibCapitals = 1}\bibCapital{\bibIt.before}\else\bibIt.before\fi}\space
     \global\set bibCapitals {0}
   \fi
 }
-\def bibPutAfter {\if {given(bibIt.after)}\citationnotesep\scantokens{\bibIt.after}\fi}
-\def bibPutName k {
+\newcommand{\bibPutAfter}{\if {given(bibIt.after)}\citationnotesep\scantokens{\bibIt.after}\fi}
+\newcommand{\bibPutName}[k]{
   \set bibNm {\bibCiteNameOf{\k}}
   \if {bibCapitals = 1 and bibNm[1] not in "\bibFaceOn“‘"}\set bibNm {\bibCapital{\bibNm}}\fi
   \global\set bibCapitals {0}
@@ -737,17 +737,17 @@
 \global\set bibWent {}
 \global\set bibOpened {0}
 \global\set bibLastName {}
-\def bibStart {
+\newcommand{\bibStart}{
   \global\set bibWent {}
   \global\set bibOpened {0}
   \global\set bibLastName {}
 }
-\def bibBetween sep {\if {given(bibWent)}\sep\fi}
-\def bibGone {\global\set bibWent {\if {given(bibIt.after)}noted\else plain\fi}}
-\def bibOpenBracket {\citationopen\global\set bibOpened {1}}
-\def bibShutBracket {\if {bibOpened = 1}\citationclose\global\set bibOpened {0}\fi}
+\newcommand{\bibBetween}[sep]{\if {given(bibWent)}\sep\fi}
+\newcommand{\bibGone}{\global\set bibWent {\if {given(bibIt.after)}noted\else plain\fi}}
+\newcommand{\bibOpenBracket}{\citationopen\global\set bibOpened {1}}
+\newcommand{\bibShutBracket}{\if {bibOpened = 1}\citationclose\global\set bibOpened {0}\fi}
 // Runs a macro for each work, with the work in bibIt and its key in bibK, or says that it is missing.
-\def bibEach do {
+\newcommand{\bibEach}[do]{
   \bibStart
   \global\set bibEnd {}
   \global\set bibShut {}
@@ -755,7 +755,7 @@
     \set bibK {\bibIt.key}
     \if {bibK in bibWorks}
       \bibCiting{\bibK}
-      \usename{\do}
+      \UseName{\do}
     \else
       \bibShutBracket
       \bibShutQuote
@@ -770,13 +770,13 @@
   }
 }
 // Whether this work is by the same as the one before it, so that its year is enough.
-\def bibSameName {
+\newcommand{\bibSameName}{
   \if {given(bibLastName) and not given(bibIt.before) and bibLastName = bibCiteNameOf(bibK)}1\fi
 }
-\def bibYearSep {\if {bibWent = "noted"}\citationsep\else, \fi}
+\newcommand{\bibYearSep}{\if {bibWent = "noted"}\citationsep\else, \fi}
 
 // By author and year.
-\def bibYearSchemeOne {
+\newcommand{\bibYearSchemeOne}{
   \if {given(bibSameName)}
     \bibYearSep
   \else
@@ -787,7 +787,7 @@
   \bibLinked{\bibK}{\bibYearLabel{\bibK}}\bibPutAfter
   \global\set bibLastName {\bibCiteNameOf{\bibK}}
 }
-\def bibYearSchemeTextOne {
+\newcommand{\bibYearSchemeTextOne}{
   \if {given(bibSameName)}
     \bibYearSep
   \else
@@ -799,13 +799,13 @@
   \bibLinked{\bibK}{\bibYearLabel{\bibK}}\bibPutAfter
   \global\set bibLastName {\bibCiteNameOf{\bibK}}
 }
-\def bibYearOne {\bibBetween{\bibYearSep}\bibPutBefore\bibLinked{\bibK}{\bibYearLabel{\bibK}}\bibPutAfter}
+\newcommand{\bibYearOne}{\bibBetween{\bibYearSep}\bibPutBefore\bibLinked{\bibK}{\bibYearLabel{\bibK}}\bibPutAfter}
 // The name alone, for a note that has the rest.
-\def bibNameOne {
+\newcommand{\bibNameOne}{
   \keep\set bibIt {\map{before {} key {\bibK} after {}}}
   \bibAuthorOne
 }
-\def bibAuthorOne {
+\newcommand{\bibAuthorOne}{
   \if {bibLastName != bibCiteNameOf(bibK)}
     \bibBetween{\if {forloop.last}\if {forloop.length > 2},\fi\space\bibliographyandname\space\else, \fi}
     \bibPutBefore\bibPutName{\bibK}\bibPutAfter
@@ -815,18 +815,18 @@
 
 // By number. Works are in the order of their numbers, unless words before one of them tie it to its place. What is said
 // of one stays with it, and then semicolons part them, since [3, 27, 6] would leave open what 27 is.
-\def bibNumberOne {\bibBetween{\bibNumSep}\bibPutBefore\bibLinked{\bibK}{\numeral{\bibNumberOf{bibK}}}\bibPutAfter}
-\def bibNumberTextOne {
+\newcommand{\bibNumberOne}{\bibBetween{\bibNumSep}\bibPutBefore\bibLinked{\bibK}{\numeral{\bibNumberOf{bibK}}}\bibPutAfter}
+\newcommand{\bibNumberTextOne}{
   \bibShutBracket
   \bibBetween{, }
   \bibPutBefore
   \bibPutName{\bibK}~\bibOpenBracket\bibLinked{\bibK}{\numeral{\bibNumberOf{bibK}}}\bibPutAfter
 }
-\def bibInOrder {
+\newcommand{\bibInOrder}{
   \global\set bibNumSep {, }
   \if {\size{\filter\bibIt{\bibItems}{\size{\cat{\bibIt.before}{\bibIt.after}}}}}\global\set bibNumSep {; }\fi
   \if {not \size{\filter\bibIt{\bibItems}{\size{\bibIt.before}}}}
-    \global\set bibItems {\sort by:{bibNumberOf(_.key)} {\bibItems}}
+    \global\set bibItems {\sort[by=bibNumberOf(_.key)]{\bibItems}}
   \fi
 }
 
@@ -834,8 +834,8 @@
 \global\set bibNoted {\map{}}
 \global\set bibNoteLast {-1}
 \global\set bibNoteLastKey {}
-\def bibNoteKey k {\if {bibliographynotesrestart = "chapter"}\cat{\bibChapter}{\cat{|}{\k}}\else\k\fi}
-\def bibNoteOne {
+\newcommand{\bibNoteKey}[k]{\if {bibliographynotesrestart = "chapter"}\cat{\bibChapter}{\cat{|}{\k}}\else\k\fi}
+\newcommand{\bibNoteOne}{
   \bibBetween{\bibliographyjoin{\citationsep}}
   \bibPutBefore
   \if {given(bibAgain)}
@@ -854,68 +854,68 @@
   \global\mapset bibNoted {\bibNoteKey{\bibK}} {1}
 }
 // Whether the note before this one is on the same work alone, and "Ibid." is wanted.
-\def bibAgain {
-  \if {bibliographyibid = "on" and size(bibItems) = 1 and not given(bibIt.before) and bibNoteLastKey = bibK and footnoteno = bibNoteLast + 1}1\fi
+\newcommand{\bibAgain}{
+  \if {bibliographyibid and size(bibItems) = 1 and not given(bibIt.before) and bibNoteLastKey = bibK and value("footnote") = bibNoteLast + 1}1\fi
 }
 // What the note is about in the work, as it was written: \cite[27]{…}.
-\def bibNotePlace sep {
+\newcommand{\bibNotePlace}[sep]{
   \if {given(bibIt.after)}
     \bibliographyjoin{\sep}
     \scantokens{\bibIt.after}
     \global\set bibEnd {\last{\bibPlain{\bibIt.after}}}
   \fi
 }
-\def bibNoteText {
+\newcommand{\bibNoteText}{
   \bibEach{bibNoteOne}
-  \global\set bibNoteLast {\footnoteno}
+  \global\set bibNoteLast {\value{footnote}}
   \global\set bibNoteLastKey {\if {size(bibItems) = 1}\set bibIl = {bibItems[1]}\bibIl.key\fi}
 }
-\def bibFootCite {\footnote{\inplace\citationstyle\global\set bibCapitals {1}\bibNoteText\bibliographyjoin{.}}}
+\newcommand{\bibFootCite}{\footnote{\inplace\citationstyle\global\set bibCapitals {1}\bibNoteText\bibliographyjoin{.}}}
 \global\set infootnote {0}
 
 // The commands. What a scheme does for each form is a macro of its own, so that the note of \closeup is the last thing
 // a citation leaves, and the stop that follows it in the text comes next.
 \set bibSchemeWords {\map{authoryear AuthorYear numeric Numeric notes Notes}}
-\def bibForm command star form note keys {
+\newcommand{\bibForm}[command, star, form, note, keys]{
   \global\set bibCommand {\command}
   \bibStudy
   \bibRead{\note}{\keys}
-  \usename{bibCite\if {given(bibItems)}\the{bibSchemeWords[bibSchemeName]}\if {star = 1}Bare\fi\form\else Nothing\fi}
+  \UseName{bibCite\if {given(bibItems)}\the{bibSchemeWords[bibSchemeName]}\if {star = 1}Bare\fi\form\else Nothing\fi}
 }
-\def bibCiteNothing {\warning{\bibSay{there is no key in its braces, so nothing is cited}}}
-\def bibCiteAuthorYearParen {{\inplace\citationstyle\citationopen\bibEach{bibYearSchemeOne}\citationclose}}
-\def bibCiteAuthorYearBareParen {{\inplace\citationstyle\bibEach{bibYearSchemeOne}}}
-\def bibCiteAuthorYearText {{\inplace\citationstyle\bibEach{bibYearSchemeTextOne}\bibShutBracket}}
-\def bibCiteAuthorYearYear {{\inplace\citationstyle\citationopen\bibEach{bibYearOne}\citationclose}}
-\def bibCiteAuthorYearBareYear {{\inplace\citationstyle\bibEach{bibYearOne}}}
-\def bibCiteAuthorYearAuthor {{\inplace\citationstyle\bibEach{bibAuthorOne}}}
+\newcommand{\bibCiteNothing}{\warning{\bibSay{there is no key in its braces, so nothing is cited}}}
+\newcommand{\bibCiteAuthorYearParen}{{\inplace\citationstyle\citationopen\bibEach{bibYearSchemeOne}\citationclose}}
+\newcommand{\bibCiteAuthorYearBareParen}{{\inplace\citationstyle\bibEach{bibYearSchemeOne}}}
+\newcommand{\bibCiteAuthorYearText}{{\inplace\citationstyle\bibEach{bibYearSchemeTextOne}\bibShutBracket}}
+\newcommand{\bibCiteAuthorYearYear}{{\inplace\citationstyle\citationopen\bibEach{bibYearOne}\citationclose}}
+\newcommand{\bibCiteAuthorYearBareYear}{{\inplace\citationstyle\bibEach{bibYearOne}}}
+\newcommand{\bibCiteAuthorYearAuthor}{{\inplace\citationstyle\bibEach{bibAuthorOne}}}
 
-\def bibCiteNumericParen {{\inplace\citationstyle\bibInOrder\citationopen\bibEach{bibNumberOne}\citationclose}}
-\def bibCiteNumericBareParen {{\inplace\citationstyle\bibInOrder\bibEach{bibNumberOne}}}
-\def bibCiteNumericText {{\inplace\citationstyle\bibEach{bibNumberTextOne}\bibShutBracket}}
-\def bibCiteNumericYear {\bibCiteNumericParen}
-\def bibCiteNumericBareYear {\bibCiteAuthorYearBareYear}
-\def bibCiteNumericAuthor {\bibCiteAuthorYearAuthor}
+\newcommand{\bibCiteNumericParen}{{\inplace\citationstyle\bibInOrder\citationopen\bibEach{bibNumberOne}\citationclose}}
+\newcommand{\bibCiteNumericBareParen}{{\inplace\citationstyle\bibInOrder\bibEach{bibNumberOne}}}
+\newcommand{\bibCiteNumericText}{{\inplace\citationstyle\bibEach{bibNumberTextOne}\bibShutBracket}}
+\newcommand{\bibCiteNumericYear}{\bibCiteNumericParen}
+\newcommand{\bibCiteNumericBareYear}{\bibCiteAuthorYearBareYear}
+\newcommand{\bibCiteNumericAuthor}{\bibCiteAuthorYearAuthor}
 
-\def bibCiteNotesParen {\usename{\if {infootnote = 1}bibCiteNotesBareParen\else bibCiteNotesFoot\fi}}
-\def bibCiteNotesFoot {\closeup{\bibFootCite}}
+\newcommand{\bibCiteNotesParen}{\UseName{\if {infootnote = 1}bibCiteNotesBareParen\else bibCiteNotesFoot\fi}}
+\newcommand{\bibCiteNotesFoot}{\closeup{\bibFootCite}}
 // A stop that comes next in the text goes before a quotation mark at the end.
-\def bibCiteNotesBareParen {{\inplace\citationstyle\bibNoteText}\closeup stops:{\if {bibliographyquotestops = "on" and given(bibShut)}.,\fi} {\bibShutQuote}}
-\def bibCiteNotesText {\usename{\if {infootnote = 1}bibCiteNotesBareParen\else bibCiteNotesNamed\fi}}
-\def bibCiteNotesNamed {{\inplace\citationstyle\bibEach{bibNameOne}}\bibCiteNotesFoot}
-\def bibCiteNotesYear {\bibCiteNotesParen}
-\def bibCiteNotesBareYear {\bibCiteAuthorYearBareYear}
-\def bibCiteNotesAuthor {\bibCiteAuthorYearAuthor}
+\newcommand{\bibCiteNotesBareParen}{{\inplace\citationstyle\bibNoteText}\closeup[stops={\if {bibliographyquotestops and given(bibShut)}.,\fi}]{\bibShutQuote}}
+\newcommand{\bibCiteNotesText}{\UseName{\if {infootnote = 1}bibCiteNotesBareParen\else bibCiteNotesNamed\fi}}
+\newcommand{\bibCiteNotesNamed}{{\inplace\citationstyle\bibEach{bibNameOne}}\bibCiteNotesFoot}
+\newcommand{\bibCiteNotesYear}{\bibCiteNotesParen}
+\newcommand{\bibCiteNotesBareYear}{\bibCiteAuthorYearBareYear}
+\newcommand{\bibCiteNotesAuthor}{\bibCiteAuthorYearAuthor}
 
-\def cite * [note] keys {\bibForm{cite}{\star}{Paren}{\note}{\keys}}
-\def citep * [note] keys {\bibForm{citep}{\star}{Paren}{\note}{\keys}}
-\def citet [note] keys {\bibForm{citet}{0}{Text}{\note}{\keys}}
-\def citeyear * [note] keys {\bibForm{citeyear}{\star}{Year}{\note}{\keys}}
-\def citeauthor [note] keys {\bibForm{citeauthor}{0}{Author}{\note}{\keys}}
-\def Citet [note] keys {\global\set bibCapitals {1}\bibForm{Citet}{0}{Text}{\note}{\keys}}
-\def Citeauthor [note] keys {\global\set bibCapitals {1}\bibForm{Citeauthor}{0}{Author}{\note}{\keys}}
+\renewcommand{\cite}[*, note=, keys]{\bibForm{cite}{\star}{Paren}{\note}{\keys}}
+\newcommand{\citep}[*, note=, keys]{\bibForm{citep}{\star}{Paren}{\note}{\keys}}
+\newcommand{\citet}[note=, keys]{\bibForm{citet}{0}{Text}{\note}{\keys}}
+\newcommand{\citeyear}[*, note=, keys]{\bibForm{citeyear}{\star}{Year}{\note}{\keys}}
+\newcommand{\citeauthor}[note=, keys]{\bibForm{citeauthor}{0}{Author}{\note}{\keys}}
+\newcommand{\Citet}[note=, keys]{\global\set bibCapitals {1}\bibForm{Citet}{0}{Text}{\note}{\keys}}
+\newcommand{\Citeauthor}[note=, keys]{\global\set bibCapitals {1}\bibForm{Citeauthor}{0}{Author}{\note}{\keys}}
 
-\def nocite wanted {
+\newcommand{\nocite}[wanted]{
   \global\set bibCommand {nocite}
   \for\bibQ{\if {trim(wanted) = "*"}\keys{\bibWorks}\else\words{\replace{\wanted}{,}{ }}\fi}{
     \if {bibQ in bibWorks}
@@ -935,28 +935,28 @@
 
 // Keys in the order of a list. This is the one place where the order of two works is decided, by what
 // bibSortKey gives for each: the names, the year and the title, as words of the language of the document.
-\def bibOrdered list {\sort by:{bibSortKey(_)} {\list}}
+\newcommand{\bibOrdered}[list]{\sort[by=bibSortKey(_)]{\list}}
 
 // The name of a person as it is sorted, or that of a body, which has no parts and is sorted without its article.
-\def bibSortName n {
+\newcommand{\bibSortName}[n]{
   \set bibSn {\n}
   \if {not (given(bibSn.von) or given(bibSn.first) or given(bibSn.jr))}
     \bibNoArticle{\bibPlain{\bibSn.last}}
-  \else \if {bibliographysortparticles = "on"}
+  \else \if {bibliographysortparticles}
     \join{\seq{\bibSn.von \bibSn.last \bibSn.first \bibSn.jr}}{ }
   \else
     \join{\seq{\bibSn.last \bibSn.first \bibSn.von \bibSn.jr}}{ }
   \fi \fi
 }
 // `text` without the article it begins with in the language of the work bibC, unless that is all of it.
-\def bibNoArticle text {
-  \set bibLang {\thelanguage}
+\newcommand{\bibNoArticle}[text]{
+  \set bibLang {\languagename}
   \if {given(bibC.langid)}\if {bibC["langid"] in bibliographylanguages}\set bibLang = {bibliographylanguages[bibC["langid"]]}\fi\fi
-  \set bibLang {\head{\split{\downcase{\bibLang}}{-}}}
+  \set bibLang {\head{\split{\MakeLowercase{\bibLang}}{-}}}
   \set bibArts {\if {bibLang in bibliographyarticles}\words{\the{bibliographyarticles[bibLang]}}\else\seq{}\fi}
   \set bibTx = {words(text)}
   \if {size(bibTx) = 0}\set bibTx {\seq{{}}}\fi
-  \set bibFirst {\replace{\downcase{\head{\bibTx}}}{’}{'}}
+  \set bibFirst {\replace{\MakeLowercase{\head{\bibTx}}}{’}{'}}
   \if {size(bibTx) > 1 and bibFirst in bibArts}
     \join{\tail{\bibTx}}{ }
   \else
@@ -970,7 +970,7 @@
     \fi
   \fi
 }
-\def bibSortKey k {
+\newcommand{\bibSortKey}[k]{
   \set bibC = {bibWorks[k]}
   \set bibWho {\bibWhoOf{\bibC}}
   \set bibSK {}
@@ -991,34 +991,34 @@
   \seq{\bibSK \bibPlain{\bibSY} \bibPlain{\bibST}}
 }
 
-\def bibCitedLine lvl num ttl pg {\if {ttl in bibWorks}\global\mapset bibCited {\ttl} {1}\fi}
-\def bibChapterLine lvl num ttl pg {\global\mapset bibChapterCited {\ttl} {1}}
+\newcommand{\bibCitedLine}[lvl, num, ttl, pg]{\if {ttl in bibWorks}\global\mapset bibCited {\ttl} {1}\fi}
+\newcommand{\bibChapterLine}[lvl, num, ttl, pg]{\global\mapset bibChapterCited {\ttl} {1}}
 
 // Whether an entry is of one of the kinds, and has one of the keywords, asked for. A kind is the type of the entry as
 // it is written, or the kind it is filed under.
-\def bibAnyOf wanted has {
+\newcommand{\bibAnyOf}[wanted, has]{
   \set bibHas {\has}
   \size{\filter\bibW{\words{\replace{\wanted}{,}{ }}}{bibW in bibHas}}
 }
-\def bibChosen k kind keyword without {
+\newcommand{\bibChosen}[k, type, keyword, notkeyword]{
   \set bibC = {bibWorks[k]}
   \set bibKw {\if {given(bibC.keywords)}\bibC.keywords\else\seq{}\fi}
   \set bibYes {1}
-  \if {given(kind)}\set bibYes {\bibAnyOf{\kind}{\seq{\bibC.kind \bibC.entrytype}}}\fi
+  \if {given(type)}\set bibYes {\bibAnyOf{\type}{\seq{\bibC.kind \bibC.entrytype}}}\fi
   \if {given(keyword)}\set bibYes = {bibYes * bibAnyOf(keyword, bibKw)}\fi
-  \if {given(without) and bibAnyOf(without, bibKw) > 0}\set bibYes {0}\fi
+  \if {given(notkeyword) and bibAnyOf(notkeyword, bibKw) > 0}\set bibYes {0}\fi
   \the{bibYes > 0}
 }
 
 // Why a list has no entries.
-\def bibSayNothingToList works {
+\newcommand{\bibSayNothingToList}[works]{
   \if {size(bibWorks) = 0}
-    \warning{\bibSay{there is no work to list, as there is no \textbackslash{}bibliographydata\{…\} before it}}
+    \warning{\bibSay{there is no work to list, as there is no \textbackslash{}addbibresource\{…\} before it}}
   \else
-    \warning{\bibSay{no work is cited\if {works = "chapter"} in this chapter\fi, so there is no list; works:all lists every work of the bibliography}}
+    \warning{\bibSay{no work is cited\if {works = "chapter"} in this chapter\fi, so there is no list; works=all lists every work of the bibliography}}
   \fi
 }
-\def bibSayNoneChosen kind keyword without {
+\newcommand{\bibSayNoneChosen}[type, keyword, notkeyword]{
   \set bibKinds {\map{}}
   \set bibTold {\map{}}
   \for\bibQ{\bibFrom}{
@@ -1026,12 +1026,12 @@
     \mapset bibKinds {\bibC.entrytype} {1}
     \if {given(bibC.keywords)}\for\bibX{\bibC.keywords}{\mapset bibTold {\bibX} {1}}\fi
   }
-  \warning{\bibSay{none of the works has what is asked for, so there is no list; \if {given(kind)}their kinds are \join{\sort{\keys{\bibKinds}}}{, }\if {given(keyword) or given(without)}, and \fi\fi\if {given(keyword) or given(without)}\if {given(bibTold)}their keywords are \join{\sort{\keys{\bibTold}}}{, }\else they have no keywords\fi\fi}}
+  \warning{\bibSay{none of the works has what is asked for, so there is no list; \if {given(type)}their types are \join{\sort{\keys{\bibKinds}}}{, }\if {given(keyword) or given(notkeyword)}, and \fi\fi\if {given(keyword) or given(notkeyword)}\if {given(bibTold)}their keywords are \join{\sort{\keys{\bibTold}}}{, }\else they have no keywords\fi\fi}}
 }
 
-\def bibCollect works kind keyword without {
-  \contentslist optional:on {bibliographycited}{bibCitedLine}
-  \contentslist optional:on {bibliographychaptercited}{bibChapterLine}
+\newcommand{\bibCollect}[works, type, keyword, notkeyword]{
+  \contentslist[optional]{bibliographycited}{bibCitedLine}
+  \contentslist[optional]{bibliographychaptercited}{bibChapterLine}
   \set bibKs {\keys{\bibCited}}
   \if {works = "all"}
     \set bibKs {\concat{\bibKs}{\filter\bibQ{\keys{\bibWorks}}{bibQ not in bibCited}}}
@@ -1039,10 +1039,10 @@
   \if {works = "chapter"}
     \set bibKs {\filter\bibQ{\bibKs}{cat(bibChapter, cat("|", bibQ)) in bibChapterCited}}
   \fi
-  \if {given(kind) or given(keyword) or given(without)}
+  \if {given(type) or given(keyword) or given(notkeyword)}
     \set bibFrom {\bibKs}
-    \set bibKs {\filter\bibQ{\bibFrom}{\bibChosen{\bibQ}{\kind}{\keyword}{\without}}}
-    \if {given(bibFrom) and not given(bibKs)}\bibSayNoneChosen{\kind}{\keyword}{\without}\fi
+    \set bibKs {\filter\bibQ{\bibFrom}{\bibChosen{\bibQ}{\type}{\keyword}{\notkeyword}}}
+    \if {given(bibFrom) and not given(bibKs)}\bibSayNoneChosen{\type}{\keyword}{\notkeyword}\fi
   \else
     \if {not given(bibKs)}\bibSayNothingToList{\works}\fi
   \fi
@@ -1060,7 +1060,7 @@
 // goes on from the one before it, and a work that is in two has the number of the first.
 \global\set bibNumbers {\map{}}
 \global\set bibCounts {\map{}}
-\def bibNumber k {
+\newcommand{\bibNumber}[k]{
   \set bibNi {\bibScope\k}
   \if {bibNi not in bibNumbers}
     \global\mapset bibCounts {n\bibScope} {\the{\if {"n\bibScope" in bibCounts}\the{bibCounts["n\bibScope"]}\else 0\fi + 1}}
@@ -1123,13 +1123,13 @@
 \global\set bibEnd {}
 \global\set bibShut {}
 
-\def bibliographyjoin sep {
+\newcommand{\bibliographyjoin}[sep]{
   {\set bibS {\sep}
     \set bibS {\bibS}
     \if {given(bibEnd)}
       \if {bibS[1] in ".,"}
         \set bibC {\if {bibS[1] = "."}\if {bibEnd not in ".?!"}.\fi\else,\fi}
-        \if {bibliographyquotestops = "on"}\bibC\bibShut\else\bibShut\bibC\fi
+        \if {bibliographyquotestops}\bibC\bibShut\else\bibShut\bibC\fi
         \set bibS {\slice{\bibS}{2}{\size{\bibS}}}
       \else
         \bibShut
@@ -1142,10 +1142,10 @@
   }
   \global\set bibShut {}
 }
-\def bibShutQuote {\bibShut\global\set bibShut {}}
+\newcommand{\bibShutQuote}{\bibShut\global\set bibShut {}}
 
 // Quotation marks at the end of a text wait as bibShut does for the stop that comes before them.
-\def bibliographyaddas sep style text {
+\newcommand{\bibliographyaddas}[sep, style, text]{
   {\set bibAt {\bibText{\text}}
     \if {given(bibAt)}
       \bibliographyjoin{\sep}
@@ -1157,16 +1157,16 @@
     \fi
   }
 }
-\def bibliographyaddtitle sep text {\bibliographyaddas{\sep}{\bibItsLanguage\inplace\bibliographytitlestyle}{\text}}
+\newcommand{\bibliographyaddtitle}[sep, text]{\bibliographyaddas{\sep}{\bibItsLanguage\inplace\bibliographytitlestyle}{\text}}
 // The text is in the language of the work, where its entry names one of bibliographylanguages.
-\def bibItsLanguage {
+\newcommand{\bibItsLanguage}{
   \if {given(bibliographywork.langid)}
-    \if {bibliographywork["langid"] in bibliographylanguages}\language{\the{bibliographylanguages[bibliographywork["langid"]]}}\fi
+    \if {bibliographywork["langid"] in bibliographylanguages}\selectlanguage{\the{bibliographylanguages[bibliographywork["langid"]]}}\fi
   \fi
 }
-\def bibliographyadd sep text {\bibliographyaddas{\sep}{}{\text}}
-\def bibliographyunit text {\if {bibIsNote}\bibliographyadd{, }{\text}\else\bibliographyadd{. }{\text}\fi}
-\def bibliographyunitof words text {
+\newcommand{\bibliographyadd}[sep, text]{\bibliographyaddas{\sep}{}{\text}}
+\newcommand{\bibliographyunit}[text]{\if {bibIsNote}\bibliographyadd{, }{\text}\else\bibliographyadd{. }{\text}\fi}
+\newcommand{\bibliographyunitof}[words, text]{
   {\set bibUt {\bibText{\text}}
     \if {given(bibUt)}
       \set bibUw {\words}
@@ -1175,8 +1175,8 @@
   }
 }
 // Quotation marks in a text that is itself in them are the inner ones.
-\def bibInnerQuotes t {\replace{\replace{\t}{“}{\bibliographyinnerquoteopen}}{”}{\bibliographyinnerquoteclose}}
-\def bibliographyquoted sep text {
+\newcommand{\bibInnerQuotes}[t]{\replace{\replace{\t}{“}{\bibliographyinnerquoteopen}}{”}{\bibliographyinnerquoteclose}}
+\newcommand{\bibliographyquoted}[sep, text]{
   {\set bibQt {\bibText{\text}}
     \if {given(bibQt)}
       \bibliographyjoin{\sep}
@@ -1196,7 +1196,7 @@
 
 // How the title of a work is set: that of a whole one in the style of titles, that of a part in quotation marks, and
 // what only describes, "Letter to J. D. Hooker", as it is.
-\def bibTitleKind c {
+\newcommand{\bibTitleKind}[c]{
   \set bibC {\c}
   \if {bibC.kind in words("book manual booklet proceedings collection report periodical inbook misc")}
     \if {given(bibC.booktitle)}part\else
@@ -1205,16 +1205,16 @@
     \if {bibC.kind = "letter"}plain\else part\fi
   \fi
 }
-\def bibUnitSep {\if {bibIsNote}, \else. \fi}
+\newcommand{\bibUnitSep}{\if {bibIsNote}, \else. \fi}
 
-\def bibliographyauthorslayout names {\bibliographyaddas{\bibUnitSep}{\bibliographyauthorsstyle}{\names}}
+\newcommand{\bibliographyauthorslayout}[names]{\bibliographyaddas{\bibUnitSep}{\bibliographyauthorsstyle}{\names}}
 // A note that begins with a name has a capital there, "Van Rhee".
-\def bibNoteName names {
+\newcommand{\bibNoteName}[names]{
   \bibliographyauthorslayout{\if {bibCapitals = 1}\bibCapital{\names}\else\names\fi}
   \global\set bibCapitals {0}
 }
-\def bibliographyyearlayout year {\bibliographyunit{\bibliographyglue{\if {given(bibliographywork.origyear)}(\bibliographywork.origyear)\fi}{ }{year}}}
-\def bibliographytitlelayout title {
+\newcommand{\bibliographyyearlayout}[year]{\bibliographyunit{\bibliographyglue{\if {given(bibliographywork.origyear)}(\bibliographywork.origyear)\fi}{ }{year}}}
+\newcommand{\bibliographytitlelayout}[title]{
   \set bibTk {\bibTitleKind{\bibliographywork}}
   \if {bibTk = "whole"}
     \bibliographyaddtitle{\bibUnitSep}{\title}
@@ -1224,12 +1224,12 @@
 }
 
 // The names of a list in the order they are read, for the middle of an entry.
-\def bibInline names {\bibNameList{\bibFieldOf{\bibliographywork}{\names}}{\bibFieldOf{\bibliographywork}{\cat{\names}{others}}}{0}}
-\def bibInlineIf names {\if {given(bibFieldOf(bibliographywork, names))}\bibInline{\names}\fi}
-\def bibEditorNames {\if {bibWhoOf(bibliographywork) != "editors"}\bibInlineIf{editors}\fi}
-\def bibTranslatorNames {\if {bibWhoOf(bibliographywork) != "translators"}\bibInlineIf{translators}\fi}
+\newcommand{\bibInline}[names]{\bibNameList{\bibFieldOf{\bibliographywork}{\names}}{\bibFieldOf{\bibliographywork}{\cat{\names}{others}}}{0}}
+\newcommand{\bibInlineIf}[names]{\if {given(bibFieldOf(bibliographywork, names))}\bibInline{\names}\fi}
+\newcommand{\bibEditorNames}{\if {bibWhoOf(bibliographywork) != "editors"}\bibInlineIf{editors}\fi}
+\newcommand{\bibTranslatorNames}{\if {bibWhoOf(bibliographywork) != "translators"}\bibInlineIf{translators}\fi}
 
-\def bibliographypeoplelayout {
+\newcommand{\bibliographypeoplelayout}{
   \set bibEd {\bibEditorNames}
   \set bibTr {\bibTranslatorNames}
   \if {given(bibEd) and bibEd = bibTr}
@@ -1245,7 +1245,7 @@
   \bibliographyunitof{\bibliographyafterwordbyname}{\bibInlineIf{afterwords}}
 }
 
-\def bibEditionText e {
+\newcommand{\bibEditionText}[e]{
   \if {given(e)}
     \set bibEe {\bibUnfaced{\e}}
     \if {\size{\filter\bibX{\characters{\bibEe}}{bibX not in "0123456789"}}}
@@ -1256,7 +1256,7 @@
   \fi
 }
 
-\def bibliographyvolumelayout {
+\newcommand{\bibliographyvolumelayout}{
   \if {given(bibliographywork.volume)}
     \if {given(bibliographywork.maintitle)}
       \bibliographyunitof{\bibliographyvolumename\bibliographytie}{\bibliographyglue{bibliographywork["volume"]}{ }{bibliographyofname}}
@@ -1279,18 +1279,18 @@
 }
 
 // The date of a work whose day matters, a letter or a page of the web: without the year where the entry begins with it.
-\def bibMonth m {\set bibMm {\m}\if {bibMm in range(1, 12)}\bibliographymonthname{\bibMm}\else\bibMm\fi}
-\def bibYearHere {\if {not bibAuthorYear or given(bibIsNote)}\the{bibliographywork["year"]}\fi}
-\def bibFullDate {\trim{\bibliographydatelayout{\bibYearHere}{\if {given(bibliographywork.month)}\bibMonth{\bibliographywork.month}\fi}{\the{bibliographywork["day"]}}}}
+\newcommand{\bibMonth}[m]{\set bibMm {\m}\if {bibMm in range(1, 12)}\bibliographymonthname{\bibMm}\else\bibMm\fi}
+\newcommand{\bibYearHere}{\if {not bibAuthorYear or given(bibIsNote)}\the{bibliographywork["year"]}\fi}
+\newcommand{\bibFullDate}{\trim{\bibliographydatelayout{\bibYearHere}{\if {given(bibliographywork.month)}\bibMonth{\bibliographywork.month}\fi}{\the{bibliographywork["day"]}}}}
 
 // The first of these fields that there is.
-\def bibFirstOf names {
+\newcommand{\bibFirstOf}[names]{
   \set bibFo {\filter\bibX{\words{\names}}{given(bibliographywork[bibX])}}
   \if {given(bibFo)}\the{bibliographywork[bibFo[1]]}\fi
 }
-\def bibHasWho {\size{\cat{\bibWhoOf{\bibliographywork}}{}}}
+\newcommand{\bibHasWho}{\size{\cat{\bibWhoOf{\bibliographywork}}{}}}
 
-\def bibliographypublisherlayout {
+\newcommand{\bibliographypublisherlayout}{
   \set bibPu {\bibFirstOf{publisher institution school}}
   \if {not given(bibPu) and bibHasWho != 0}\set bibPu {\bibText{\bibliographywork.organization}}\fi
   \if {not given(bibPu)}\set bibPu {\bibText{\bibliographywork.howpublished}}\fi
@@ -1306,7 +1306,7 @@
   \fi
 }
 // A text in parentheses, after a space, which may be a tie.
-\def bibParenthesis sep text {
+\newcommand{\bibParenthesis}[sep, text]{
   {\set bibPt {\bibText{\text}}
     \if {given(bibPt)}
       \bibliographyjoin{\sep}(\bibliographyput{\bibPt})
@@ -1316,7 +1316,7 @@
 }
 
 // The pages of a part: those a note is about, or those the whole of it is on.
-\def bibPagesAt sep {
+\newcommand{\bibPagesAt}[sep]{
   \if {bibIsNote and given(bibIt.after)}
     \bibNotePlace{\sep}
   \else
@@ -1324,7 +1324,7 @@
   \fi
 }
 
-\def bibliographybooklayout {
+\newcommand{\bibliographybooklayout}{
   \bibliographypeoplelayout
   \bibliographyunit{\bibEditionText{\bibliographywork.edition}}
   \bibliographyvolumelayout
@@ -1332,7 +1332,7 @@
   \if {bibIsNote}\bibNotePlace{, }\fi
 }
 
-\def bibliographyarticlelayout {
+\newcommand{\bibliographyarticlelayout}{
   \bibliographypeoplelayout
   \bibliographyaddtitle{\bibUnitSep}{\bibliographywork.journal}
   \if {given(bibliographywork.series)}\bibliographyadd{, }{\bibliographywork.series}\bibliographyadd{, }{\bibliographywork.volume}\else\bibliographyadd{ }{\bibliographywork.volume}\fi
@@ -1352,7 +1352,7 @@
 }
 
 // "In" and the title of the whole that a part is in, with what belongs to it.
-\def bibliographyincollectionlayout {
+\newcommand{\bibliographyincollectionlayout}{
   \if {given(bibliographywork.booktitle)}
     \bibliographyunit{\if {bibIsNote}\bibliographyinname\else\bibCapital{\bibliographyinname}\fi}
     \bibliographyaddtitle{ }{\bibliographywork.booktitle}
@@ -1380,7 +1380,7 @@
 }
 
 // A part of a book that has no title of its own, a chapter or some pages, is named after the title of the book.
-\def bibliographyinbooklayout {
+\newcommand{\bibliographyinbooklayout}{
   \if {given(bibliographywork.booktitle)}
     \bibliographyincollectionlayout
   \else
@@ -1394,13 +1394,13 @@
   \fi
 }
 
-\def bibliographythesislayout {
+\newcommand{\bibliographythesislayout}{
   \set bibTs {\bibliographyglue{bibliographyglue(bibliographywork["thesistype"], ", ", bibFirstOf("school institution"))}{, }{bibliographywork["address"]}}
   \set bibTs {\bibliographyglue{bibTs}{, }{bibYearHere}}
   \if {bibIsNote}\bibParenthesis{ }{\bibTs}\bibNotePlace{, }\else\bibliographyunit{\bibTs}\fi
 }
 
-\def bibliographyreportlayout {
+\newcommand{\bibliographyreportlayout}{
   \bibliographypeoplelayout
   \bibliographyunit{\bibEditionText{\bibliographywork.edition}}
   \bibliographyunit{\bibliographyglue{\if {given(bibliographywork.type)}\bibliographywork.type\else\if {given(bibliographywork.number)}\bibliographyinnote{\bibliographynumbername}{\bibCapital{\bibliographynumbername}}\fi\fi}{\bibliographytie}{bibliographywork["number"]}}
@@ -1409,7 +1409,7 @@
   \if {bibIsNote}\bibNotePlace{, }\fi
 }
 
-\def bibliographyweblayout {
+\newcommand{\bibliographyweblayout}{
   \bibliographypeoplelayout
   \bibliographyunit{\bibFirstOf{journal booktitle maintitle}}
   \if {bibHasWho != 0}\bibliographyunit{\bibliographywork.organization}\fi
@@ -1419,7 +1419,7 @@
   \bibliographyunit{\bibFullDate}
 }
 
-\def bibliographymisclayout {
+\newcommand{\bibliographymisclayout}{
   \bibliographypeoplelayout
   \bibliographyunit{\bibEditionText{\bibliographywork.edition}}
   \bibliographyunit{\bibliographyglue{bibliographyglue(bibliographywork["type"], " ", bibliographywork["number"])}{, }{bibliographywork["version"]}}
@@ -1432,18 +1432,18 @@
 }
 
 // An address is set as it is written, so not through bibliographyput, and is a link.
-\def bibMono u {
+\newcommand{\bibMono}[u]{
   \set bibUa {\u}
   \href{\bibUa}\bibAddressText
 }
-\def bibAddressText {{\inplace\bibliographylinkstyle\breakaddress{\bibUa}}}
-\def bibAddress sep u {
+\newcommand{\bibAddressText}{{\inplace\bibliographylinkstyle\nolinkurl{\bibUa}}}
+\newcommand{\bibAddress}[sep, u]{
   \bibliographyjoin{\sep}
   \bibMono{\u}
   \global\set bibEnd {/}
 }
 
-\def bibliographylinkslayout {
+\newcommand{\bibliographylinkslayout}{
   \if {given(bibliographywork.eprint)}\bibliographyunit{\bibliographyglue{bibliographyglue(bibliographywork["eprinttype"], ":", bibliographywork["eprint"])}{ }{\if {given(bibliographywork.eprintclass)}[\bibliographywork.eprintclass]\fi}}\fi
   \if {given(bibliographywork.doi)}
     \bibAddress{\bibUnitSep}{\cat{https:/}{\cat{/doi.org/}{\bibliographywork.doi}}}
@@ -1460,21 +1460,21 @@
   \fi
 }
 
-\def bibliographybackreferencelayout pages {\space\if {"," in pages or "–" in pages}\bibliographycitedpagesname\else\bibliographycitedpagename\fi~\bibliographyput{\pages}.}
+\newcommand{\bibliographybackreferencelayout}[pages]{\space\if {"," in pages or "–" in pages}\bibliographycitedpagesname\else\bibliographycitedpagename\fi~\bibliographyput{\pages}.}
 
-\def bibliographyannotationlayout text {\noindent\bibliographyput{\text}}
+\newcommand{\bibliographyannotationlayout}[text]{\noindent\bibliographyput{\text}}
 
 // What follows the title: the layout of the kind, or that of a book for a kind without one.
-\def bibBody {
+\newcommand{\bibBody}{
   \set bibKl {\bibliographywork.kind}
   \if {bibKl in words("misc letter unpublished")}\set bibKl {misc}\fi
   \if {bibKl = "inproceedings"}\set bibKl {incollection}\fi
   \if {bibKl not in words("article incollection inbook thesis report web misc")}\set bibKl {book}\fi
-  \usename{bibliography\bibKl{}layout}
+  \UseName{bibliography\bibKl{}layout}
 }
 
 // The names an entry begins with, or nothing, as bibAu. `inverted` is 1 for a list, which is sorted by them.
-\def bibAuthorsOf inverted {
+\newcommand{\bibAuthorsOf}[inverted]{
   \set bibWho {\bibWhoOf{\bibliographywork}}
   \if {given(bibWho)}
     \keep\set bibAu {\bibNameList{\bibFieldOf{\bibliographywork}{\bibWho}}{\bibFieldOf{\bibliographywork}{\cat{\bibWho}{others}}}{\inverted}}
@@ -1487,9 +1487,9 @@
   \fi
 }
 
-\def bibliographyentrynumberlayout num {\hanglabel{\bibliographyentrynumbersep}{{\inplace\bibliographyentrynumberstyle[\bibliographyput{\num}]}}}
+\newcommand{\bibliographyentrynumberlayout}[num]{\hanglabel{\bibliographyentrynumbersep}{{\inplace\bibliographyentrynumberstyle[\bibliographyput{\num}]}}}
 
-\def bibliographyentrylayout num {
+\newcommand{\bibliographyentrylayout}[num]{
   \if {bibNumeric}\bibliographyentrynumberlayout{\num}\fi
   \bibliographyauthorslayout{\bibAu}
   \if {bibAuthorYear and given(bibAu)}\bibliographyyearlayout{\num}\fi
@@ -1500,7 +1500,7 @@
   \bibliographyjoin{.}
 }
 
-\def bibliographynotelayout {
+\newcommand{\bibliographynotelayout}{
   \bibAuthorsOf{0}
   \bibNoteName{\bibAu}
   \bibliographytitlelayout{\bibliographywork.title}
@@ -1508,7 +1508,7 @@
   \bibliographylinkslayout
 }
 
-\def bibliographyshortnotelayout {
+\newcommand{\bibliographyshortnotelayout}{
   \if {given(bibWhoOf(bibliographywork))}\bibNoteName{\bibCiteNameOf{\bibK}}\else\bibNoteName{\the{bibliographywork["organization"]}}\fi
   \bibliographytitlelayout{\if {given(bibliographywork.shorttitle)}\bibliographywork.shorttitle\else\bibliographywork.title\fi}
   \bibNotePlace{, }
@@ -1528,7 +1528,7 @@
   date-added date-modified bdsk-url-1 bdsk-file-1 related relatedtype relatedstring entryset execute lccn mrnumber
   zblnumber urlsuffix archivelocation shortjournal shortseries eventtitle eventdate venue indextitle biburl bibsource
 }}{\global\mapset bibFieldsKnown {\bibX} {1}}
-\def bibCheckFields {
+\newcommand{\bibCheckFields}{
   \for\bibX{\keys{\bibliographywork}}{
     \if {bibX not in bibFieldsKnown and replace(bibX, "sothers", "s") not in words("authors editors translators bookauthors introductions forewords afterwords commentators annotators")}
         \global\mapset bibFieldsKnown {\bibX} {1}
@@ -1540,7 +1540,7 @@
 // One entry: its label under work:key, then a paragraph, hanging by bibliographyentryhang where it has no number, or at
 // the list's indent with its number to the left. \printbibliography runs it in a group, so what its style and its layouts set ends
 // with it.
-\def bibEntry k {
+\newcommand{\bibEntry}[k]{
   \set bibK {\k}
   \set bibliographywork = {bibWorks[bibK]}
   \bibCheckFields
@@ -1561,9 +1561,9 @@
   \global\set bibEnd {}
   \global\set bibShut {}
   \bibliographyentrylayout{\if {bibNumeric}\numeral{\bibLab}\else\bibLab\fi}
-  \if {bibShowPages = "on" and bibK in bibPages}\bibliographybackreferencelayout{\the{bibPages[bibK]}}\fi
+  \if {bibShowPages and bibK in bibPages}\bibliographybackreferencelayout{\the{bibPages[bibK]}}\fi
   \par
-  \if {bibShowNotes = "on" and given(bibliographywork.annotation)}
+  \if {bibShowNotes and given(bibliographywork.annotation)}
     \if {not bibNumeric}\set leftskip = {leftskip + bibliographyentryhang}\fi
     \set leftskip = {leftskip + bibliographyannotationindent}
     \inplace\bibliographyannotationstyle
@@ -1576,50 +1576,48 @@
 
 // ---- Printing the list ----------------------------------------------------------
 // \printbibliography sets the list under \bibliographyheading — a starred section, or a starred chapter in a book — titled
-// \bibliographyname, or what is said in brackets. Its options:
+// \refname, or what is said in brackets. Its options:
 //
-//     works:cited           the works cited anywhere in the document, which is what it lists where nothing is said
-//     works:all             every work of the bibliography, cited or not
-//     works:chapter         the works cited in this chapter so far, under a section's heading: a list for each chapter
+//     works=cited           the works cited anywhere in the document, which is what it lists where nothing is said
+//     works=all             every work of the bibliography, cited or not
+//     works=chapter         the works cited in this chapter so far, under a section's heading: a list for each chapter
 //                           of a book. By number each has numbers of its own, which the citations of the chapter show
-//     kind:{book thesis}    only works of these types
-//     keyword:              only those with one of these in their field keywords
-//     without:              only those with none of these
-//     backreferences:on     "Cited on pages 4, 17."
-//     annotations:on        each entry's annotation field under it, for an annotated "Further reading"
-//     note:                 a note between the heading and the entries, which looks as \headnotestyle and its like in the
+//     type=book thesis      only works of these types
+//     keyword=              only those with one of these in their field keywords
+//     notkeyword=           only those with none of these
+//     backreferences        "Cited on pages 4, 17."
+//     annotations           each entry's annotation field under it, for an annotated "Further reading"
+//     note=                 a note between the heading and the entries, which looks as \headnotestyle and its like in the
 //                           document package say
 //
-//     \printbibliography keyword:primary [Primary Sources]
-//     \printbibliography without:primary [Literature]
-//     \printbibliography works:all annotations:on note:{Works marked with a star are for beginners.} [Further Reading]
+//     \printbibliography[Primary Sources, keyword=primary]
+//     \printbibliography[Literature, notkeyword=primary]
+//     \printbibliography[Further Reading, works=all, annotations, note=Works marked with a star are for beginners.]
 //
 // By number, a list goes on from the numbers of the one before it. A list with no entries prints nothing at all, not even
 // its heading, and is warned of.
-\def bibliographychapterheading {\section*{\bibliographyname}}
+\newcommand{\bibliographychapterheading}{\section*{\refname}}
 
 // Keeps the pages a work is cited on, for its entry.
-\def bibKeepPages lvl num ttl pg {\global\mapset bibPages {\ttl} {\pg}}
+\newcommand{\bibKeepPages}[lvl, num, ttl, pg]{\global\mapset bibPages {\ttl} {\pg}}
 
-\def printbibliography [title] [works:cited] [kind:] [keyword:] [without:] [backreferences pagesWanted:\bibliographybackreferences] [annotations notesWanted:\bibliographyannotations] [note:] {{
+\newcommand{\printbibliography}[title=, works=cited, type=, keyword=, notkeyword=, backreferences: switch = bibliographybackreferences, annotations: switch = bibliographyannotations, note=]{{
   \global\set bibCommand {printbibliography}
   \bibCheckSettings
   \bibCheckOption{works}{\works}{cited all chapter}
-  \set bibShowPages {\pagesWanted}
-  \set bibShowNotes {\notesWanted}
-  \bibCheckOption{backreferences}{\bibShowPages}{on off}
-  \bibCheckOption{annotations}{\bibShowNotes}{on off}
+  \set bibShowPages = {backreferences}
+  \set bibShowNotes = {annotations}
   \set bibScope {\if {works = "chapter"}\bibChapter:\fi}
   \addcontentsline{bibliographylisted}{1}{}{}
-  \bibCollect{\works}{\kind}{\keyword}{\without}
+  \bibCollect{\works}{\type}{\keyword}{\notkeyword}
   \if {bibNumeric}\for\bibQ{\bibList}{\bibNumber{\bibQ}}\fi
-  \if {bibShowPages = "on"}\indexlist optional:on {bibliographycited}{bibKeepPages}\fi
+  \if {bibShowPages}\indexlist[optional]{bibliographycited}{bibKeepPages}\fi
   \if {given(bibList)}
-    \if {given(\detokenize{\title})}\def bibliographyname {\title}\fi
+    \if {given(\detokenize{\title})}\newcommand{\refname}{\title}\fi
     \par
     \if {given(bibScope)}\bibliographychapterheading\else\bibliographyheading\fi
     \documentHeadNote{\note}
-    \if {bibliographyjustified = "off"}\raggedlines\set rightskip {0 plus 1fil}\fi
+    \if {not bibliographyjustified}\raggedlines\set rightskip {0 plus 1fil}\fi
     \if {bibNumeric}
       \global\set bibHighest {\maximum{\transform\bibQ{\bibList}{bibNumbers["\bibScope\bibQ"]}}}
       \set leftskip {\bibliographyentryindent}

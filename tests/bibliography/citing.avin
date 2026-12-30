@@ -56,7 +56,7 @@ eachWithItsOwn()
     (raw"\cite{@mould, 12; @plants, 3}", "(C.Darwin1881,12;1887,3)"),
     (raw"\cite{mould plants}", "(C.Darwin1881,1887)"),
     (raw"\cite[9]{mould, plants}", "(C.Darwin1881,1887,9)"),
-    (raw"\cite{@mould, \italic{passim}}", "(C.Darwin1881,passim)"),
+    (raw"\cite{@mould, \textit{passim}}", "(C.Darwin1881,passim)"),
     (raw"\citet{@mould, 12; @hensen, 30}", "C.Darwin(1881,12);Hensen(1877,30)"),
   ]
     assertHas(wormed(s"A $written B \\nocite{letters}$atTheEnd"), s"A${set}B")
@@ -74,14 +74,14 @@ numberedNotes()
     (raw"\citeyear*{hensen}", "1877"),
     (raw"\citet[30]{hensen}", "Hensen[4,30]"),
   ]
-    assertHas(wormed(s"A $written B\n\n\\printbibliography works:all", "{numeric}"), s"A${set}B")
+    assertHas(wormed(s"A $written B\n\n\\printbibliography[works=all]", "{numeric}"), s"A${set}B")
 
 @test("the numbers of works are in the numerals of the document, in their order, and years are not")
 citedInNumerals()
   val said = wormed(
     raw"\set numerals {persian}A \cite{hensen mould} B \citeyear*{hensen}"
       + "\n\n"
-      + raw"\printbibliography works:all",
+      + raw"\printbibliography[works=all]",
     "{numeric}",
   )
   assertHas(said, "A[۱,۴]B1877")
@@ -156,7 +156,7 @@ notesScheme()
 
 @test("no ibid. reaches back over the beginning of a chapter")
 ibidInChapters()
-  val body = raw"\set bibliographyibid {on}\chapter{One}A \cite[3]{plants}. B \cite[5]{plants}."
+  val body = raw"\set bibliographyibid {true}\chapter{One}A \cite[3]{plants}. B \cite[5]{plants}."
     + raw"\chapter{Two}C \cite[4]{plants}. D \cite[6]{plants}."
     + raw"\chapter{Three}E.\footnote{Mine.} F \cite[7]{plants}."
   val short = wormed(body, "{notes}", "book")
@@ -178,13 +178,13 @@ notesInNotes()
   )
   val twice = raw"A \cite{plants}. B \cite[4]{plants}. C \cite{hensen}. D \cite{plants}."
   assertHas(wormed(twice, "{notes}"), "2.Darwin,ClimbingPlants,4.")
-  val ibid = wormed(raw"\set bibliographyibid {on}" + twice, "{notes}")
+  val ibid = wormed(raw"\set bibliographyibid {true}" + twice, "{notes}")
   assertHas(ibid, "2.Ibid.,4.")
   assertHas(ibid, "4.Darwin,ClimbingPlants.")
   // a footnote of the author's own between them
   assertHas(
     wormed(
-      raw"\set bibliographyibid {on}A \cite{plants}. B\footnote{X.} C \cite{plants}.",
+      raw"\set bibliographyibid {true}A \cite{plants}. B\footnote{X.} C \cite{plants}.",
       "{notes}",
     ),
     "3.Darwin,ClimbingPlants.",
@@ -192,8 +192,8 @@ notesInNotes()
 
 @test("each chapter has its list, by number with numbers of its own, and the book has one of all")
 chapterLists()
-  val body = raw"\mainmatter\chapter{One}A \cite{hensen}.\printbibliography works:chapter"
-    + raw"\chapter{Two}B \cite{mould hensen}.\printbibliography works:chapter\printbibliography [Everything]"
+  val body = raw"\mainmatter\chapter{One}A \cite{hensen}.\printbibliography[works=chapter"
+    + raw"]\chapter{Two}B \cite{mould hensen}.\printbibliography[works=chapter]\printbibliography [Everything]"
   val sheets = sheetTexts(worming(body, "{numeric}", "book")).filter(_.nonEmpty)
   assertHas(sheets(0), "A[1].")
   assertHas(sheets(0), "[1]Hensen")
@@ -209,16 +209,16 @@ chapterLists()
 @test("lists by keyword and by kind divide the works, and the numbers go on")
 dividedLists()
   val text = wormed(
-    raw"A \cite{mould hensen rhee}.\printbibliography keyword:primary [Primary]\printbibliography without:primary [Rest]",
+    raw"A \cite{mould hensen rhee}.\printbibliography[Primary, keyword=primary]\printbibliography[Rest, notkeyword=primary]",
     "{numeric}",
   )
   assertInOrder(text, ["A[1,2,3].", "Primary", "[1]Darwin", "Rest", "[2]Hensen", "[3]vanRhee"])
-  val kinds = wormed(raw"\printbibliography kind:{article incollection} works:all")
+  val kinds = wormed(raw"\printbibliography[type=article incollection, works=all]")
   assertInOrder(kinds, ["Hensen", "Rhee"])
   assertLacks(kinds, "Darwin")
   assertHas(
-    stopped("\\use{document}\\use{bibliography}\\printbibliography works:al"),
-    raw"\printbibliography: works: is cited or all or chapter, not 'al'",
+    stopped("\\usepackage{document}\\usepackage{bibliography}\\printbibliography[works=al]"),
+    raw"\printbibliography: works is cited or all or chapter, not 'al'",
   )
 
 @test(
@@ -227,7 +227,7 @@ dividedLists()
 inNoList()
   for scheme in ["{numeric}", "{authoryear}"]
     val document =
-      worming(raw"\cite{mould hensen} \cite{hensen}\printbibliography keyword:primary", scheme)
+      worming(raw"\cite{mould hensen} \cite{hensen}\printbibliography[keyword=primary]", scheme)
     assertEq(document.warnings.length, 1, document.warnings.toString)
     assertHas(document.warnings.mkString(""), raw"\cite: 'hensen' is in none of the lists of works")
 
@@ -242,7 +242,7 @@ listedQuietly()
 volumeOfSeries()
   entry(fields: string) -> string
     val work = s"@incollection{k, author={Graff, O.}, title={T}, booktitle={B}, series={Soils}, $fields, year=1983}"
-    sheetTexts(withWorks(raw"\printbibliography works:all", database = work)).mkString("")
+    sheetTexts(withWorks(raw"\printbibliography[works=all]", database = work)).mkString("")
   val alone = entry("volume=4")
   assertHas(alone, "Soils4")
   assertLacks(alone, "no.")
@@ -254,11 +254,11 @@ sortFields()
   val database = "@book{a, author={van Aa, Bo}, title={T}, year=1990}@book{b, author={Bee, Al}, title={T}, year=1990}\n"
     + "@book{c, author={Zed, Cy}, title={T}, sortname={Abba}, year=1990}@book{d, title={The Cat}, sorttitle={Cat}, year=1990}"
   list(setting: string) -> string =
-    sheetTexts(withWorks(s"$setting\\printbibliography works:all", database = database))
+    sheetTexts(withWorks(s"$setting\\printbibliography[works=all]", database = database))
       .mkString("")
   assertInOrder(list(""), ["Zed,Cy", "Bee,Al", "TheCat", "vanAa,Bo"])
   assertInOrder(
-    list(raw"\set bibliographysortparticles {off}"),
+    list(raw"\set bibliographysortparticles {false}"),
     ["Aa,Bovan", "Zed,Cy", "Bee,Al", "TheCat"],
   )
 
@@ -280,7 +280,7 @@ articlesSorted()
     "@manual{m, organization={The Guild}, title={T}, year=1990}",
   ].mkString("\n")
   list(setting: string) -> string =
-    sheetTexts(withWorks(s"$setting\\printbibliography works:all", database = database))
+    sheetTexts(withWorks(s"$setting\\printbibliography[works=all]", database = database))
       .mkString("")
   assertInOrder(
     list(""),
@@ -296,7 +296,7 @@ accentsSorted()
   val database = ["Zuck", "Ångström", "Évans", "Adams", "Eliot", "Bell"].zipWithIndex.map((name, i) ->
     s"@book{k$i, author={$name, A.}, title={T}, year=1990}").mkString("\n")
   list(setting: string) -> string =
-    sheetTexts(withWorks(s"$setting\\printbibliography works:all", database = database))
+    sheetTexts(withWorks(s"$setting\\printbibliography[works=all]", database = database))
       .mkString("")
   assertInOrder(list(""), ["Adams", "Ångström", "Bell", "Eliot", "Évans", "Zuck"])
   assertInOrder(
@@ -306,14 +306,14 @@ accentsSorted()
   val nearly = ["Zuck", "Évans", "Ford", "Evens"].zipWithIndex.map((name, i) ->
     s"@book{k$i, author={$name, A.}, title={T}, year=1990}").mkString("\n")
   assertInOrder(
-    sheetTexts(withWorks(raw"\printbibliography works:all", database = nearly)).mkString(""),
+    sheetTexts(withWorks(raw"\printbibliography[works=all]", database = nearly)).mkString(""),
     ["Évans", "Evens", "Ford", "Zuck"],
   )
   // the year is looked at only where the names are the same, and the title where the year is too
   val same = "@book{a, author={Bee, Al}, title={Örn}, year=1990}@book{b, author={Bee, Al}, title={Ost}, year=1990}"
     + "@book{c, author={Bee, Al}, title={A}, year=1991}@book{d, author={Bee, Alan}, title={B}, year=1980}"
   assertInOrder(
-    sheetTexts(withWorks(raw"\printbibliography works:all", database = same)).mkString(""),
+    sheetTexts(withWorks(raw"\printbibliography[works=all]", database = same)).mkString(""),
     ["Örn", "Ost", "Bee,Al.1991.A", "Bee,Alan"],
   )
 
@@ -321,7 +321,7 @@ accentsSorted()
 addressLinks()
   val document =
     withWorks(
-      raw"\printbibliography works:all",
+      raw"\printbibliography[works=all]",
       database = "@misc{k, title={T}, doi={10.1000/a%b#c}}",
     )
   assertHas(sheetTexts(document).mkString(""), "https://doi.org/10.1000/a%b#c.")
@@ -330,11 +330,11 @@ addressLinks()
 @test("what is closed up has no space before it, and the stops that come next go first")
 closedUp()
   words(source: string) -> string =
-    settled(s"\\use{document}\n\\noindent $source\n").pages
+    settled(s"\\usepackage{document}\n\\noindent $source\n").pages
       .flatMap(sheet -> marksOn(sheet))
       .map(_.0)
       .mkString("")
   assertHas(words(raw"one \closeup{X}. Two"), "one.X")
   assertHas(words(raw"one\closeup{X}, two"), "one,X")
   assertHas(words(raw"one \closeup{X} two"), "oneX")
-  assertHas(words(raw"one \closeup stops:{.,} {X}; two"), "oneX;")
+  assertHas(words(raw"one \closeup[stops={.,}]{X}; two"), "oneX;")

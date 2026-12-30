@@ -3,7 +3,7 @@
 `bibliography` cites works from a BibTeX or biblatex file, and prints the list of those that are cited.
 
 ```text
-\use{bibliography}
+\usepackage{bibliography}
 ```
 
 It comes with texish. A project with a manifest names it, with the version that it is set with:
@@ -12,7 +12,7 @@ It comes with texish. A project with a manifest names it, with the version that 
 texish add bibliography
 ```
 
-It loads [`document`](https://github.com/texish/texish/blob/v0.0.4/docs/reference/packages/document.md). In a book, load [`book`](https://github.com/texish/book/blob/v1.0.0/README.md) before it.
+It loads [`document`](https://github.com/texish/texish/blob/v0.0.5/docs/reference/packages/document.md). In a book, load [`book`](https://github.com/texish/book/blob/v1.1.0/README.md) before it.
 
 - [A small example](#a-small-example)
 - [The file of works](#the-file-of-works)
@@ -27,9 +27,9 @@ It loads [`document`](https://github.com/texish/texish/blob/v0.0.4/docs/referenc
 ## A small example
 
 ```texish
-\use{document}
-\use{bibliography}
-\bibliographydata{refs.bib}
+\usepackage{document}
+\usepackage{bibliography}
+\addbibresource{refs.bib}
 
 Worms are deaf \cite[27]{darwin1881}, as \citet{hensen1877} knew.
 
@@ -65,15 +65,15 @@ The examples of this page use this file, `refs.bib`:
 ## The file of works
 
 ```text
-\bibliographydata{file.bib}
+\addbibresource{file.bib}
 ```
 
-Reads a file, which stands beside the document, or in a [project](https://github.com/texish/texish/blob/v0.0.4/docs/reference/projects.md#naming-files) where its path from the root says. It may be written more than once, for several files, and stands before the first citation. Programs that keep references export such files.
+Reads a file, which stands beside the document, or in a [project](https://github.com/texish/texish/blob/v0.0.5/docs/reference/projects.md#naming-files) where its path from the root says. It may be written more than once, for several files, and stands before the first citation. Programs that keep references export such files.
 
 The file may hold more works than are cited; only the cited ones are printed.
 
-A command in a field does what it does in the text: `title = {Hello {\typeface{cjkjp}世界}}`. It may be a macro of the document, which is
-defined before `\bibliographydata`. One that changes what follows it, or whose arguments are not all in braces, is best put in braces with its text.
+A command in a field does what it does in the text: `title = {Hello {\fontspec{Noto Serif JP}世界}}`. It may be a macro of the document, which is
+defined before `\addbibresource`. One that changes what follows it, or whose arguments are not all in braces, is best put in braces with its text.
 Works are sorted by the words that are printed, and not by the commands. LaTeX's `\textbf`, `\textit` and the like work too.
 
 A range is written `354--364`. A single hyphen becomes the dash of a range between two pages, years or whole numbers, `354-364`, and stays a hyphen in a
@@ -101,7 +101,7 @@ is to be read, with an `@` before each key and a semicolon between works.
 `\Citet` and `\Citeauthor` begin a sentence with a capital, for names such as "van Rhee". `\nocite{key}` puts a work into the list and prints nothing in the text; `\nocite{*}` does so for all works.
 
 ```texish
-\bibliographydata{refs.bib}
+\addbibresource{refs.bib}
 Both have been read \cite{darwin1881 hensen1877}. Others heard it differently
 \cite{see @darwin1881, 12; @hensen1877, 30}. The book of \citeauthor{darwin1881} is of \citeyear*{darwin1881}.
 \printbibliography
@@ -111,14 +111,14 @@ Both have been read \cite{darwin1881 hensen1877}. Others heard it differently
 
 ```text
 \citationscheme{authoryear}
-\citationscheme order:author {numeric}
+\citationscheme[order=author]{numeric}
 \citationscheme{notes}
 ```
 
 | Scheme | A citation | The list |
 |---|---|---|
 | `authoryear` | (Darwin 1881, 27). This is the default | sorted by author |
-| `numeric` | [1, 27] | numbered, sorted by author; with `order:citation`, in the order in which the works are first cited |
+| `numeric` | [1, 27] | numbered, sorted by author; with `order=citation`, in the order in which the works are first cited |
 | `notes` | a note at the foot of the page, in full the first time and short after it | sorted by author |
 
 A work that names nobody is sorted by its title, and a title without the article that it begins with: *The Tempest* stands under
@@ -129,15 +129,15 @@ fields `sorttitle` and `sortname` give another place to one work.
 Write the scheme before the first citation. The commands stay the same, so a document changes its scheme with this one line.
 
 ```texish
-\citationscheme order:citation {numeric}
-\bibliographydata{refs.bib}
+\citationscheme[order=citation]{numeric}
+\addbibresource{refs.bib}
 First \cite{hensen1877}, then \cite[27]{darwin1881}.
 \printbibliography
 ```
 
 ```texish
 \citationscheme{notes}
-\bibliographydata{refs.bib}
+\addbibresource{refs.bib}
 Worms are deaf.\cite[27]{darwin1881} They feel a touch.\cite[28]{darwin1881}
 \printbibliography
 ```
@@ -145,39 +145,39 @@ Worms are deaf.\cite[27]{darwin1881} They feel a touch.\cite[28]{darwin1881}
 ## The list
 
 ```text
-\printbibliography works:cited kind:{…} keyword:{…} without:{…} backreferences:off annotations:off note:{…} [title]
+\printbibliography[title, works=cited, type=…, keyword=…, notkeyword=…, backreferences, annotations, note=…]
 ```
 
-- **works:** `cited`, the works cited anywhere in the document; `all`, every work of the file; or `chapter`, those cited in this chapter so far, for a list at the end of each chapter.
-- **kind:** only works of these types: `{book thesis}`.
-- **keyword:** only those with one of these words in their field `keywords`. **without:** only those with none of them.
-- **backreferences:** `on` ends each entry with the pages on which it is cited.
-- **annotations:** `on` prints the field `annotation` under each entry.
-- **note:** a text between the heading and the list.
-- **title:** the heading, in place of `\bibliographyname`, "References", and in a book "Bibliography".
+- **title**: the heading, in place of `\refname`, "References", and in a book "Bibliography". It stands first, and needs no name there.
+- **works**: `cited`, the works cited anywhere in the document; `all`, every work of the file; or `chapter`, those cited in this chapter so far, for a list at the end of each chapter.
+- **type**: only works of these types, `type=book thesis`.
+- **keyword**: only those with one of these words in their field `keywords`. **notkeyword**: only those with none of them.
+- **backreferences** ends each entry with the pages on which it is cited.
+- **annotations** prints the field `annotation` under each entry.
+- **note**: a text between the heading and the list.
 
 Several lists may stand in one document:
 
 ```texish
-\bibliographydata{refs.bib}
+\addbibresource{refs.bib}
 \nocite{*}
-\printbibliography keyword:primary annotations:on [Primary Sources]
-\printbibliography without:primary note:{All of them are in the harbor library.} [Literature]
+\printbibliography[Primary Sources, keyword=primary, annotations]
+\printbibliography[notkeyword=primary, note=All of them are in the harbor library.][Literature]
 ```
 
 ## Settings and styles
 
-[Styling](https://github.com/texish/texish/blob/v0.0.4/docs/styling.md) explains the names.
+[Styling](https://github.com/texish/texish/blob/v0.0.5/docs/styling.md) explains the names.
 
 | Name | What it is | Default |
 |---|---|---|
 | `citationnames` | how many authors a citation names; of more it has the first and "et al." | 2 |
 | `bibliographymaxnames`, `bibliographyminnames` | how many an entry names at most, and how many of a longer list | 10, 7 |
-| `bibliographysortparticles` | `on`: van Rhee stands under V; `off`: under R | `on` |
+| `bibliographysortparticles` | `true`: van Rhee stands under V; `false`: under R | `true` |
 | `bibliographyarticles` | the articles of languages, by their tags, that a title is sorted without, as `en {a an the}` | after the list of the Library of Congress |
-| `bibliographybackreferences`, `bibliographyannotations` | `on`: every list has them | `off` |
-| `bibliographyjustified` | `on`: the list is justified | `off` |
-| `bibliographyibid` | `on`: "Ibid." for a note on the work of the note before | `off` |
+| `bibliographybackreferences`, `bibliographyannotations` | `true`: every list has them | `false` |
+| `bibliographyjustified` | `true`: the list is justified | `false` |
+| `bibliographyibid` | `true`: "Ibid." for a note on the work of the note before | `false` |
 | `bibliographynotesrestart` | `document`, or `chapter`: works are in full again in each chapter | `document` |
 | `bibliographylanguages` | the languages a work may have in its field `langid`, with their tags | |
 | `\citationstyle` | a citation | nothing |
@@ -194,21 +194,21 @@ Several lists may stand in one document:
 | `\bibliographylinkstyle` | an address | typewriter |
 | `\bibliographyquoteopen`, `\bibliographyquoteclose` | quotation marks | “ ” |
 | `\bibliographyinnerquoteopen`, `\bibliographyinnerquoteclose` | those inside them | ‘ ’ |
-| `bibliographyquotestops` | `on`: a full stop or a comma stands before the closing mark | `on` |
+| `bibliographyquotestops` | `true`: a full stop or a comma stands before the closing mark | `true` |
 | `\bibliographyannotationstyle` | an annotation | `\small` |
 | `bibliographyannotationabove`, `bibliographyannotationindent` | the space above it, and how much further in it is | 2pt plus 1pt; 12 |
 
-The words are macros too: `\bibliographyname`, `\bibliographyandname` (and), `\bibliographyetalname` (et al.), `\bibliographyinname` (in), `\bibliographyeditorname` (ed.), `\bibliographyeditorsname` (eds.),
+The words are macros too: `\refname`, `\bibliographyandname` (and), `\bibliographyetalname` (et al.), `\bibliographyinname` (in), `\bibliographyeditorname` (ed.), `\bibliographyeditorsname` (eds.),
 `\bibliographytranslatorname` (trans.), `\bibliographyvolumename` (vol.), `\bibliographynumbername` (no.), `\bibliographyeditionname` (ed.), `\bibliographychaptername` (chap.),
 `\bibliographynodatename` (n.d.), `\bibliographyaccessedname` (accessed), `\bibliographyibidname` (Ibid.), `\bibliographycitedpagename` (Cited on page), `\bibliographycitedpagesname` (Cited on pages) and
-`\bibliographymonthname n`, the name of a month.
+`\bibliographymonthname{n}`, the name of a month.
 
 ```texish
-\bibliographydata{refs.bib}
-\def citationyearsep {, }
-\def bibliographyandname {und}
-\def bibliographyname {Literatur}
-\addto bibliographyentrystyle {\small}
+\addbibresource{refs.bib}
+\renewcommand{\citationyearsep}{, }
+\renewcommand{\bibliographyandname}{und}
+\renewcommand{\refname}{Literatur}
+\addto\bibliographyentrystyle{\small}
 Worms are deaf \cite{darwin1881}.
 \printbibliography
 ```
@@ -227,7 +227,7 @@ of which prints nothing for a field that is not there:
 | `\bibliographyunit{text}` | a piece after a full stop, or in a note after a comma |
 | `\bibliographyquoted{sep}{text}` | a text in quotation marks |
 
-`\bibliographyentrylayout num`, `\bibliographynotelayout` and `\bibliographyshortnotelayout` are the whole of an entry, of a note and of a later note. The part "Formatting an entry" of
+`\bibliographyentrylayout{num}`, `\bibliographynotelayout` and `\bibliographyshortnotelayout` are the whole of an entry, of a note and of a later note. The part "Formatting an entry" of
 `packages/bibliography.texish` has all of them.
 
 ## Messages
@@ -235,9 +235,9 @@ of which prints nothing for a field that is not there:
 **`'…' is not in the bibliography`**. The key is misspelled, or the file that has it is not read. The text has the key in bold with a question mark.
 
 ```texish error
-\bibliographydata{refs.bib}
+\addbibresource{refs.bib}
 Worms are deaf \cite{darwin1818}.
-\printbibliography works:all
+\printbibliography[works=all]
 ```
 
 ```text
@@ -247,7 +247,7 @@ Warning: \cite: 'darwin1818' is not in the bibliography; did you mean 'darwin188
 **`the document has no list of the works it cites; \printbibliography sets one`**. Write it at the end.
 
 ```texish error
-\bibliographydata{refs.bib}
+\addbibresource{refs.bib}
 Worms are deaf \cite{darwin1881}.
 ```
 
@@ -255,12 +255,12 @@ Worms are deaf \cite{darwin1881}.
 Warning: \cite: the document has no list of the works it cites; \printbibliography sets one (line 2, column 16):
 ```
 
-**`'…' is in none of the lists of works`**. The options `kind:`, `keyword:` or `without:` leave the work out of every list.
+**`'…' is in none of the lists of works`**. The options `type`, `keyword` or `notkeyword` leave the work out of every list.
 
-**`no work is cited, so there is no list`**. Use `works:all` to print the whole file.
+**`no work is cited, so there is no list`**. Use `works=all` to print the whole file.
 
 **`there is no command \…, so it is left out of the entry '…' and its argument is kept`**. The file has a command that texish does not know. Define
-a macro of that name before `\bibliographydata`, or change the file. It is said once for each command.
+a macro of that name before `\addbibresource`, or change the file. It is said once for each command.
 
 **`nothing prints the field '…' of '…'`**. The work has a field that its kind of entry does not have. It may be misspelled in the file; if not, there is nothing to do.
 
@@ -268,4 +268,4 @@ a macro of that name before `\bibliographydata`, or change the file. It is said 
 
 - It does not write or change the file of works.
 - It does not read the style files of BibTeX or biblatex. The three schemes and the settings above are what there is.
-- `\cite` of [`document`](https://github.com/texish/texish/blob/v0.0.4/docs/reference/packages/document.md#a-list-of-references), with `thebibliography` written by hand, is replaced by that of this package.
+- `\cite` of [`document`](https://github.com/texish/texish/blob/v0.0.5/docs/reference/packages/document.md#a-list-of-references), with `thebibliography` written by hand, is replaced by that of this package.

@@ -35,8 +35,8 @@ private val shelf = raw"""
 private val schemes = ["authoryear", "numeric"]
 
 private setShelf(scheme: string, styling: string) -> Run = once(
-  s"\\use{document}\\use{bibliography}\\bibliographydata{w.bib}\\citationscheme{$scheme}$styling\n"
-    + "SEE \\citet{sicp} and \\citep{hoare} THERE.\n\n\\printbibliography works:all annotations:on backreferences:on\n",
+  s"\\usepackage{document}\\usepackage{bibliography}\\addbibresource{w.bib}\\citationscheme{$scheme}$styling\n"
+    + "SEE \\citet{sicp} and \\citep{hoare} THERE.\n\n\\printbibliography[works=all, annotations, backreferences]\n",
   {"w.bib": shelf},
   ChosenFonts(),
 )
@@ -65,14 +65,14 @@ bibliographyStyles()
 citationAndEntryStyles()
   for scheme in schemes
     val plain = setShelf(scheme, "")
-    val cited = setShelf(scheme, s"\\def citationstyle {$marked}")
+    val cited = setShelf(scheme, s"\\renewcommand{\\citationstyle}{$marked}")
     assertUnmoved(cited, plain)
     assertEq(
       marksOf(cited).filter(_.1).map(_.0).mkString(""),
       if scheme == "numeric" then "AbelsonandSussman[??][??]"
       else "AbelsonandSussman(1985)(Hoare1969)",
     )
-    val listed = setShelf(scheme, s"\\def bibliographyentrystyle {$marked}")
+    val listed = setShelf(scheme, s"\\renewcommand{\\bibliographyentrystyle}{$marked}")
     assertUnmoved(listed, plain)
     val unmarked = marksOf(listed).filter(not _.1).map(_.0).mkString("")
     assertHas(unmarked, "THERE.")
@@ -82,7 +82,10 @@ citationAndEntryStyles()
 @test("the brackets of a citation are what \\citationopen and \\citationclose set")
 citationBrackets()
   for scheme in schemes
-    val text = textOf(setShelf(scheme, "\\def citationopen {<}\\def citationclose {>}"))
+    val text = textOf(setShelf(
+      scheme,
+      "\\renewcommand{\\citationopen}{<}\\renewcommand{\\citationclose}{>}",
+    ))
     assertHas(
       text,
       if scheme == "numeric" then "Sussman<??>and<??>THERE" else "Sussman<1985>and<Hoare1969>THERE",
@@ -145,22 +148,34 @@ entryHang()
 bibliographyLayouts()
   // what the layout is defined as, what the list then has, and what it no longer has
   val layouts = [
-    ("bibliographyauthorslayout names {<\\names>}", "<Hoare,Tony>", "Hoare,Tony."),
-    ("bibliographytitlelayout title {<\\title>}", "<PIECE>", "“PIECE"),
-    ("bibliographyarticlelayout {<article>}", "<article>", "JOURNAL"),
-    ("bibliographybooklayout {<book>}", "<book>", "PRESS"),
-    ("bibliographyincollectionlayout {<part>}", "<part>", "HANDBOOK"),
-    ("bibliographythesislayout {<thesis>}", "<thesis>", "SCHOOL"),
-    ("bibliographypublisherlayout {<publisher>}", "2nded.<publisher>", "PRESS"),
-    ("bibliographylinkslayout {<links>}", "<links>", "example.org"),
-    ("bibliographyannotationlayout text {\\noindent<\\text>}", "<REMARK>", "nothing"),
-    ("bibliographyentrylayout num {<\\num\\bibliographywork.title>}", "PIECE>", "Tony"),
+    (
+      "\\renewcommand{\\bibliographyauthorslayout}[names]{<\\names>}",
+      "<Hoare,Tony>",
+      "Hoare,Tony.",
+    ),
+    ("\\renewcommand{\\bibliographytitlelayout}[title]{<\\title>}", "<PIECE>", "“PIECE"),
+    ("\\renewcommand{\\bibliographyarticlelayout}{<article>}", "<article>", "JOURNAL"),
+    ("\\renewcommand{\\bibliographybooklayout}{<book>}", "<book>", "PRESS"),
+    ("\\renewcommand{\\bibliographyincollectionlayout}{<part>}", "<part>", "HANDBOOK"),
+    ("\\renewcommand{\\bibliographythesislayout}{<thesis>}", "<thesis>", "SCHOOL"),
+    ("\\renewcommand{\\bibliographypublisherlayout}{<publisher>}", "2nded.<publisher>", "PRESS"),
+    ("\\renewcommand{\\bibliographylinkslayout}{<links>}", "<links>", "example.org"),
+    (
+      "\\renewcommand{\\bibliographyannotationlayout}[text]{\\noindent<\\text>}",
+      "<REMARK>",
+      "nothing",
+    ),
+    (
+      "\\renewcommand{\\bibliographyentrylayout}[num]{<\\num\\bibliographywork.title>}",
+      "PIECE>",
+      "Tony",
+    ),
   ]
   for scheme in schemes
     for (layout, has, lacks) in layouts
       val document = settled(
-        s"\\use{document}\\use{bibliography}\\bibliographydata{w.bib}\\citationscheme{$scheme}\\def $layout\n"
-          + "SEE \\ref{work:shannon} THERE.\n\n\\printbibliography works:all annotations:on\n",
+        s"\\usepackage{document}\\usepackage{bibliography}\\addbibresource{w.bib}\\citationscheme{$scheme}$layout\n"
+          + "SEE \\ref{work:shannon} THERE.\n\n\\printbibliography[works=all, annotations]\n",
         {"w.bib": shelf},
       )
       val text = sheetTexts(document).mkString("|")
@@ -168,36 +183,36 @@ bibliographyLayouts()
       assertLacks(text, lacks)
       assertHas(text, if scheme == "numeric" then "SEE4THERE" else "SEE1940THERE")
   assertHas(
-    textOf(setShelf("authoryear", "\\def bibliographyyearlayout year {<\\year>}")),
+    textOf(setShelf("authoryear", "\\renewcommand{\\bibliographyyearlayout}[year]{<\\year>}")),
     "<1985>",
   )
   assertHas(
-    textOf(setShelf("numeric", "\\def bibliographyentrynumberlayout num {<\\num>}")),
+    textOf(setShelf("numeric", "\\renewcommand{\\bibliographyentrynumberlayout}[num]{<\\num>}")),
     "<2>Hoare",
   )
   val pages = settled(
-    "\\use{document}\\use{bibliography}\\bibliographydata{w.bib}\\def bibliographybackreferencelayout pages {<at \\pages>}\n"
-      + "\\cite{hoare}\n\n\\printbibliography backreferences:on\n",
+    "\\usepackage{document}\\usepackage{bibliography}\\addbibresource{w.bib}\\renewcommand{\\bibliographybackreferencelayout}[pages]{<at \\pages>}\n"
+      + "\\cite{hoare}\n\n\\printbibliography[backreferences]\n",
     {"w.bib": shelf},
   )
   assertHas(sheetTexts(pages).mkString(""), "<at1>")
 
 @test("what a layout sets for itself ends with its entry")
 layoutEnds()
-  val run = setShelf("numeric", "\\addto bibliographyentrylayout {\\bfseries LAST}")
+  val run = setShelf("numeric", "\\addto\\bibliographyentrylayout{\\bfseries LAST}")
   assertEq(styleOf(run, "LAST"), "bold")
   assertEq(styleOf(run, "Tony"), "")
 
 @test("a scheme or an order there is not stops the document")
 unknownScheme()
-  val start = "\\use{document}\\use{bibliography}"
+  val start = "\\usepackage{document}\\usepackage{bibliography}"
   assertHas(
     stopped(s"$start\\citationscheme{harvard}"),
     raw"\citationscheme: there is no scheme 'harvard'; there are authoryear, numeric and notes",
   )
   assertHas(
-    stopped(s"$start\\citationscheme order:year {numeric}"),
-    raw"\citationscheme: order: is author or citation, not 'year'",
+    stopped(s"$start\\citationscheme[order=year]{numeric}"),
+    raw"\citationscheme: order is author or citation, not 'year'",
   )
 
 // ---- Scripture --------------------------------------------------------------------

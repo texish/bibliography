@@ -45,7 +45,7 @@ private withWorks(
     format: string = "document",
     database: string = works,
 ) -> TypesetDocument = settled(
-  s"\\use{$format}\n\\use{bibliography}\n\\bibliographydata{works.bib}\n\\citationscheme$style\n$body\n",
+  s"\\usepackage{$format}\n\\usepackage{bibliography}\n\\addbibresource{works.bib}\n\\citationscheme$style\n$body\n",
   {"works.bib": database},
 )
 
@@ -55,7 +55,7 @@ private cited(body: string, style: string = "{authoryear}") -> string =
 
 // The list of works for a database of one entry with these fields.
 private listed(fields: string) -> string = sheetTexts(withWorks(
-  "Text.\n\n\\printbibliography works:all",
+  "Text.\n\n\\printbibliography[works=all]",
   database = s"@misc{k, title = {T}, year = 2000, $fields}",
 )).mkString("")
 
@@ -140,25 +140,25 @@ listFirst()
 
 @test("a list of every work, with annotations, where each was cited, and a title of its own")
 listOptions()
-  val text = cited("\\cite{sicp}\n\n\\newpage\n\\cite{sicp}\n\n\\printbibliography works:all annotations:on backreferences:on [Further reading]")
+  val text = cited("\\cite{sicp}\n\n\\newpage\n\\cite{sicp}\n\n\\printbibliography[Further reading, works=all, annotations, backreferences]")
   for part in ["Furtherreading", "NeverCited", "SICPNOTE", "Citedonpages1–2."]
     assertHas(text, part)
 
 @test("a list may have a note under its heading, and none where there is no list")
 listNote()
   assertHas(
-    cited("\\cite{sicp}\n\n\\printbibliography note:{Starred works first.}"),
+    cited("\\cite{sicp}\n\n\\printbibliography[note=Starred works first.]"),
     "ReferencesStarredworksfirst.Abelson",
   )
   assertHas(
-    cited("\\cite{sicp}\n\n\\printbibliography works:all title:{Further reading} note:{Starred.}"),
+    cited("\\cite{sicp}\n\n\\printbibliography[works=all, title=Further reading, note=Starred.]"),
     "FurtherreadingStarred.",
   )
   assertHas(
-    cited("\\cite{sicp}\n\n\\printbibliography works:all [Further reading] note:{Starred.}"),
+    cited("\\cite{sicp}\n\n\\printbibliography[Further reading, works=all, note=Starred.]"),
     "FurtherreadingStarred.",
   )
-  assertLacks(cited("Text.\n\n\\printbibliography note:{Starred.}"), "Starred")
+  assertLacks(cited("Text.\n\n\\printbibliography[note=Starred.]"), "Starred")
 
 @test("a list with nothing cited sets nothing, not even its heading")
 emptyList()
@@ -179,7 +179,7 @@ emptyListInBook()
 
 @test("a list of every work needs no citation")
 listOfAll()
-  assertHas(cited("Text.\n\n\\printbibliography works:all"), "References")
+  assertHas(cited("Text.\n\n\\printbibliography[works=all]"), "References")
 
 @test("a character of an address is set as it is written, whatever it means elsewhere")
 addresses()
@@ -197,7 +197,7 @@ addresses()
 partedAddress()
   val address = "https://example.org/some/long/way/to/the/page/of/a/work"
   val database = s"@misc{k, author = {Al Aye}, title = {Words}, year = 2000, url = {$address}}"
-  val source = "\\set hsize {180}Text.\n\n\\printbibliography works:all"
+  val source = "\\set hsize {180}Text.\n\n\\printbibliography[works=all]"
   val lines = linesFor(source, database, "{numeric}").map(_.0)
   assert(not lines.exists(_ contains address), lines.toString)
   assertHas(lines.mkString(""), address)
@@ -251,21 +251,21 @@ unknownKey()
 
 @test("without the package, the environment for a bibliography and its citations are as they were")
 withoutPackage()
-  val document = settled("\\use{document}\nA \\cite{k}\n\n\\begin{thebibliography}\n\\bibitem{k} Knuth.\n\\end{thebibliography}\n")
+  val document = settled("\\usepackage{document}\nA \\cite{k}\n\n\\begin{thebibliography}{99}\n\\bibitem{k} Knuth.\n\\end{thebibliography}\n")
   assertHas(sheetTexts(document).mkString(""), "A[1]")
 
 @test("a quoted title that ends in a question mark takes no full stop, with a tie in it or without")
 questionTitles()
   for title in ["Why not?", "Why~not?"]
     val text = sheetTexts(withWorks(
-      "Text.\n\n\\printbibliography works:all",
+      "Text.\n\n\\printbibliography[works=all]",
       database = s"@article{k, title = {$title}, journal = {J}, year = 2000}",
     )).mkString("")
     assertHas(text, "“Whynot?”")
 
 // The runs drawn for the list of works for a database of one entry with these fields.
 private runsFor(fields: string) -> Vector[(string, real, real)] = withWorks(
-  "Text.\n\n\\printbibliography works:all annotations:on",
+  "Text.\n\n\\printbibliography[works=all, annotations]",
   database = s"@article{k, author = {Al Aye}, year = 2000, $fields}",
 ).pages.flatMap(sheet -> marksOn(sheet))
 
@@ -312,7 +312,7 @@ formulasSorted()
     @misc{d, author = {{The $$\lambda, x$$ Group}}, title = {Zed}, year = 2001}
     """
   val text = sheetTexts(withWorks(
-    "\\cite{a} \\citet{d}\n\n\\printbibliography works:all",
+    "\\cite{a} \\citet{d}\n\n\\printbibliography[works=all]",
     database = database,
   )).mkString("")
   assertInOrder(
@@ -328,13 +328,13 @@ noYear()
   val database = "@misc{k, author = {{GitHub}}, title = {T}}"
   for style in ["{authoryear}", "{numeric}"]
     val text = sheetTexts(withWorks(
-      "Text.\n\n\\printbibliography works:all",
+      "Text.\n\n\\printbibliography[works=all]",
       style,
       database = database,
     )).mkString("")
     assertLacks(text, "..")
   assertHas(
-    sheetTexts(withWorks("Text.\n\n\\printbibliography works:all", database = database))
+    sheetTexts(withWorks("Text.\n\n\\printbibliography[works=all]", database = database))
       .mkString(""),
     "GitHub.n.d.T.",
   )
@@ -351,7 +351,8 @@ endsInStop()
     "@phdthesis{k, title = {T}, school = {Tech. Univ.}}",
   ]
     val text =
-      sheetTexts(withWorks("Text.\n\n\\printbibliography works:all", database = entry)).mkString("")
+      sheetTexts(withWorks("Text.\n\n\\printbibliography[works=all]", database = entry))
+        .mkString("")
     assertLacks(text, "..")
     assertHas(text, ".")
 
@@ -365,7 +366,7 @@ stopAdded()
     ("@phdthesis{k, title = {T}, school = {MIT}}", "MIT."),
   ]
     assertHas(
-      sheetTexts(withWorks("Text.\n\n\\printbibliography works:all", database = entry))
+      sheetTexts(withWorks("Text.\n\n\\printbibliography[works=all]", database = entry))
         .mkString(""),
       ending,
     )
@@ -400,12 +401,12 @@ raggedList()
     // where the lines of the list that are not the last of a paragraph end
     ends(setting: string) -> Vector[real] =
       val lines =
-        linesFor(s"$setting$measure\\printbibliography works:all annotations:on", database, style)
+        linesFor(s"$setting$measure\\printbibliography[works=all, annotations]", database, style)
       lines.zip(lines.tail).filter((line, next) ->
         line.0.contains("Aye") or (line.0.contains("aabbb") and next.0.contains("aabbb")))
         .map(_.0.1)
     val ragged = ends("")
-    val justified = ends("\\set bibliographyjustified {on}")
+    val justified = ends("\\set bibliographyjustified {true}")
     assert(ragged.length > 2 and justified.length > 2)
     // justified lines all end at the margin
     assert(justified.tail.forall(end -> math.abs(end - justified.max) < 0.01))
@@ -417,13 +418,13 @@ raggedListOnly()
   val prose = "some words of an ordinary paragraph ".repeat(12)
   val database = "@misc{k, author = {Al Aye}, title = {T}, year = 2000}"
   val lines =
-    linesFor(s"\\set hsize {400}\\printbibliography works:all\n\n\\noindent $prose", database)
+    linesFor(s"\\set hsize {400}\\printbibliography[works=all]\n\n\\noindent $prose", database)
   val full = lines.filter(_.0 contains "ordinary").init.map(_.1)
   assert(full.length > 2 and full.forall(end -> math.abs(end - full(0)) < 0.01))
 
 // A database of one entry with these fields, its list set in fonts that know their style.
 private facesFor(fields: string, kind: string = "article", setup: string = "") -> Run = once(
-  s"\\use{document}\\use{bibliography}\\bibliographydata{w.bib}$setup\n\\printbibliography works:all annotations:on",
+  s"\\usepackage{document}\\usepackage{bibliography}\\addbibresource{w.bib}$setup\n\\printbibliography[works=all, annotations]",
   {"w.bib": s"@$kind{k, author = {Al Aye}, year = 2000, $fields}"},
   ChosenFonts(),
 )
@@ -433,11 +434,8 @@ facesInFields()
   for (command, style) in [
     (raw"\emph{WORD}", "italic"),
     (raw"\textit{WORD}", "italic"),
-    (raw"\italic{WORD}", "italic"),
     (raw"\textbf{WORD}", "bold"),
-    (raw"\bold{WORD}", "bold"),
     (raw"\textsc{WORD}", "smallcaps"),
-    (raw"\smallcaps{WORD}", "smallcaps"),
     (raw"{\em WORD}", "italic"),
     (raw"{\bf WORD}", "bold"),
     (raw"\textbf{\emph{WORD}}", "bold italic"),
@@ -454,7 +452,7 @@ facesInFields()
 @test("a typewriter word in a field is in the typeface that the typewriter of the text has")
 typewriterInFields()
   typeface(run: Run, mark: string) -> string = runWith(run, mark).font.typeface
-  for command in [raw"\texttt{WORD}", raw"\mono{WORD}", raw"{\tt WORD}"]
+  for command in [raw"\texttt{WORD}", raw"{\tt WORD}"]
     val run = facesFor(
       s"annotation = {BEFORE $command AFTER {\\ttfamily}}",
       setup = raw"{\ttfamily SAMPLE}",
@@ -469,7 +467,7 @@ emphasisInItalics()
   assertEq(["BEFORE", "WORD", "AFTER"].map(mark -> styleOf(title, mark)), ["italic", "", "italic"])
   val styled = facesFor(
     raw"annotation = {BEFORE \emph{WORD}}",
-    setup = raw"\def bibliographyannotationstyle {\itshape}",
+    setup = raw"\renewcommand{\bibliographyannotationstyle}{\itshape}",
   )
   assertEq(["BEFORE", "WORD"].map(mark -> styleOf(styled, mark)), ["italic", ""])
 
@@ -512,7 +510,7 @@ facesSorted()
     @book{f, author = {Ann Psi}, title = {Zed}, edition = {\textbf{2}}, year = 2001}
     """
   val text = sheetTexts(withWorks(
-    "\\citep{a} \\citet{e}\n\n\\printbibliography works:all",
+    "\\citep{a} \\citet{e}\n\n\\printbibliography[works=all]",
     database = database,
   )).mkString("")
   assertInOrder(
@@ -530,7 +528,7 @@ private warnedOf(body: string, style: string = "{authoryear}") -> Vector[string]
 nearlyAWork()
   assertEq(
     warnedOf(
-      raw"\citet{sicq} \Citeauthor{Knuth} \nocite{haore nosuch}\printbibliography works:all"
+      raw"\citet{sicq} \Citeauthor{Knuth} \nocite{haore nosuch}\printbibliography[works=all]"
     ),
     [
       raw"\citet: 'sicq' is not in the bibliography; did you mean 'sicp'?",
@@ -539,10 +537,10 @@ nearlyAWork()
       raw"\nocite: 'nosuch' is not in the bibliography",
     ],
   )
-  val bare = settled("\\use{document}\\use{bibliography}\\cite{knuth}")
+  val bare = settled("\\usepackage{document}\\usepackage{bibliography}\\cite{knuth}")
   assertEq(
     bare.warnings.map(_.message),
-    [raw"\cite: 'knuth' is not in the bibliography, as there is no \bibliographydata{…} before it"],
+    [raw"\cite: 'knuth' is not in the bibliography, as there is no \addbibresource{…} before it"],
   )
 
 @test("works are listed without being cited, some or all, and a wrong key prints nothing")
@@ -557,25 +555,26 @@ nocite()
 @test("a list that would be empty says why")
 whyEmpty()
   for (command, message) in [
-    ("", "no work is cited, so there is no list; works:all lists every work of the bibliography"),
+    ("", "no work is cited, so there is no list; works=all lists every work of the bibliography"),
     (
-      " works:chapter",
-      "no work is cited in this chapter, so there is no list; works:all lists every work of the bibliography",
+      "[works=chapter]",
+      "no work is cited in this chapter, so there is no list; works=all lists every work of the bibliography",
     ),
     (
-      " works:all kind:film",
-      "none of the works has what is asked for, so there is no list; their kinds are article, book, misc",
+      "[works=all, type=film]",
+      "none of the works has what is asked for, so there is no list; their types are article, book, misc",
     ),
     (
-      " works:all keyword:primary",
+      "[works=all, keyword=primary]",
       "none of the works has what is asked for, so there is no list; they have no keywords",
     ),
   ]
     assertEq(warnedOf(s"Text.\n\n\\printbibliography$command"), [s"\\printbibliography: $message"])
   assertEq(
-    settled("\\use{document}\\use{bibliography}\\printbibliography").warnings.map(_.message),
+    settled("\\usepackage{document}\\usepackage{bibliography}\\printbibliography").warnings
+      .map(_.message),
     [
-      raw"\printbibliography: there is no work to list, as there is no \bibliographydata{…} before it",
+      raw"\printbibliography: there is no work to list, as there is no \addbibresource{…} before it",
     ],
   )
 
@@ -598,23 +597,23 @@ citesNothing()
 @test("a setting or an option that is another word than those there are stops the document")
 wrongWords()
   for (written, message) in [
-    (raw"\set bibliographyibid {1}\cite{knuth}", "bibliographyibid is on or off, not '1'"),
+    (raw"\set bibliographyibid {1}\cite{knuth}", "bibliographyibid is true or false, not '1'"),
     (
       raw"\set bibliographynotesrestart {page}\cite{knuth}",
       "bibliographynotesrestart is document or chapter, not 'page'",
     ),
     (
-      raw"\printbibliography backreferences:yes",
-      raw"\printbibliography: backreferences: is on or off, not 'yes'",
+      raw"\printbibliography[backreferences=yes]",
+      raw"\printbibliography: backreferences is true or false, not 'yes'",
     ),
     (
-      raw"\printbibliography annotations:1",
-      raw"\printbibliography: annotations: is on or off, not '1'",
+      raw"\printbibliography[annotations=1]",
+      raw"\printbibliography: annotations is true or false, not '1'",
     ),
   ]
     assertEq(
       stopped(
-        s"\\use{document}\\use{bibliography}\\bibliographydata{w.bib}$written",
+        s"\\usepackage{document}\\usepackage{bibliography}\\addbibresource{w.bib}$written",
         {"w.bib": works},
       ),
       message,
@@ -624,13 +623,13 @@ wrongWords()
   "the settings have back-references and annotations in every list, and an option leaves them out"
 )
 listsBySettings()
-  val both = raw"\set bibliographybackreferences {on}\set bibliographyannotations {on}\cite{sicp}\printbibliography"
+  val both = raw"\set bibliographybackreferences {true}\set bibliographyannotations {true}\cite{sicp}\printbibliography"
   assertHas(cited(both), "Citedonpage1.SICPNOTE")
   val none = cited(both + " backreferences:off annotations:off")
   assertLacks(none, "Cited")
   assertLacks(none, "SICPNOTE")
   assertHas(
-    cited(raw"\def bibliographycitedpagename {Zitiert auf Seite}" + both),
+    cited(raw"\renewcommand{\bibliographycitedpagename}{Zitiert auf Seite}" + both),
     "ZitiertaufSeite1.",
   )
 
@@ -640,7 +639,7 @@ wideNumbers()
   start(count: int) -> real
     val database = (1..count).map(i ->
       s"@misc{k$i, author = {Aye, Al}, title = {T}, year = ${1000 + i}}").mkString("\n")
-    val document = withWorks("\\printbibliography works:all", "{numeric}", database = database)
+    val document = withWorks("\\printbibliography[works=all]", "{numeric}", database = database)
     marksOn(document.pages(0)).find(_.0 contains "Aye").get.1
   // a list's indent has room for one figure, its brackets and the space; each more is 6 wide
   assertNear(start(100) - start(10), 6.0)
@@ -650,7 +649,7 @@ wideNumbers()
 titleInItsLanguage()
   val german = "Donaudampfschifffahrtsgesellschaft ".repeat(3).trim
   lines(langid: string) -> Vector[string] = linesFor(
-    "\\set hsize {190}\\printbibliography works:all",
+    "\\set hsize {190}\\printbibliography[works=all]",
     s"@book{k, author = {Al Aye}, title = {$german}, year = 2000$langid}",
   ).map(_.0)
   val divided = lines(", langid = {german}")
@@ -661,22 +660,23 @@ titleInItsLanguage()
 
 @test("every language that an entry may name is one there is")
 languagesOfWorks()
-  val source = raw"\for\e{\bibliographylanguages}{\foreign{\e.value}{word} }"
+  val source = raw"\for\e{\bibliographylanguages}{\foreignlanguage{\e.value}{word} }"
   // a language without patterns is one that texish knows, and whose words it does not divide
-  val warnings = settled(s"\\use{document}\\use{bibliography}$source").warnings.map(_.message)
+  val warnings =
+    settled(s"\\usepackage{document}\\usepackage{bibliography}$source").warnings.map(_.message)
   assertEq(warnings.filter(not _.contains("texish bundles no patterns for")), [])
 
 @test("a command in a field does what it does in the text")
 commandsInFields()
   for field in ["annotation", "note", "title"]
-    val run = facesFor(field + raw" = {BEFORE {\typeface{gentium}WORD} AFTER}")
+    val run = facesFor(field + raw" = {BEFORE {\fontspec{Gentium Plus}WORD} AFTER}")
     val families = ["BEFORE", "WORD", "AFTER"].map(word -> runWith(run, word).font.typeface)
-    assertEq(families(1), "gentium", field)
+    assertEq(families(1), "Gentium Plus", field)
     assertEq(families(0), families(2), field)
-    assert(families(0) != "gentium", field)
+    assert(families(0) != "Gentium Plus", field)
   // a macro of the document, with what is around it
   val drawn = sheetTexts(settled(
-    raw"\use{document}\def twice a {\a+\a}\use{bibliography}\bibliographydata{w.bib}\printbibliography works:all",
+    raw"\usepackage{document}\newcommand{\twice}[a]{\a+\a}\usepackage{bibliography}\addbibresource{w.bib}\printbibliography[works=all]",
     {"w.bib": raw"@misc{k, title = {T}, year = 2000, note = {See \twice{it}-like}}"},
   )).mkString("")
   assertHas(drawn, "Seeit+it-like.")
@@ -689,8 +689,8 @@ commandsSorted()
     @misc{c, author = {Gamma, Cy}, title = {{\bigger{Inc.}}}, year = 2000}
     """
   val text = sheetTexts(settled(
-    raw"\use{document}\def bigger t {\bold{\t}}\use{bibliography}\bibliographydata{w.bib}"
-      + "\n\\cite{a}\n\n\\printbibliography works:all",
+    raw"\usepackage{document}\newcommand{\bigger}[t]{\textbf{\t}}\usepackage{bibliography}\addbibresource{w.bib}"
+      + "\n\\cite{a}\n\n\\printbibliography[works=all]",
     {"w.bib": database},
   )).mkString("")
   assertInOrder(
