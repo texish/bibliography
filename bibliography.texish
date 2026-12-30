@@ -666,8 +666,8 @@
 \newcommand{\bibCiting}[k]{
   \global\mapset bibCited {\k} {1}
   \global\mapset bibChapterCited {\cat{\bibChapter}{\cat{|}{\k}}} {1}
-  \addcontentsline{bibliographycited}{1}{}{\k}
-  \if {bibChapter > 0}\addcontentsline{bibliographychaptercited}{1}{}{\cat{\bibChapter}{\cat{|}{\k}}}\fi
+  \addlistentry{bibliographycited}{1}{}{\k}
+  \if {bibChapter > 0}\addlistentry{bibliographychaptercited}{1}{}{\cat{\bibChapter}{\cat{|}{\k}}}\fi
 }
 
 // What may have been meant by a key that is in no database, or why none is.
