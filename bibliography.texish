@@ -1046,7 +1046,7 @@
   \else
     \if {not given(bibKs)}\bibSayNothingToList{\works}\fi
   \fi
-  \for\bibQ{\bibKs}{\bibKnow{\bibQ}\addcontentsline{bibliographylisted}{1}{}{\bibQ}}
+  \for\bibQ{\bibKs}{\bibKnow{\bibQ}\addlistentry{bibliographylisted}{1}{}{\bibQ}}
   \for\bibQ{\keys{\bibCited}}{\bibKnow{\bibQ}}
   \bibStudy
   \if {bibNumeric and bibOrder = "citation"}
@@ -1608,7 +1608,7 @@
   \set bibShowPages = {backreferences}
   \set bibShowNotes = {annotations}
   \set bibScope {\if {works = "chapter"}\bibChapter:\fi}
-  \addcontentsline{bibliographylisted}{1}{}{}
+  \addlistentry{bibliographylisted}{1}{}{}
   \bibCollect{\works}{\type}{\keyword}{\notkeyword}
   \if {bibNumeric}\for\bibQ{\bibList}{\bibNumber{\bibQ}}\fi
   \if {bibShowPages}\indexlist[optional]{bibliographycited}{bibKeepPages}\fi
