@@ -130,7 +130,7 @@ citationOrder()
   val text =
     cited(
       "A \\cite{knuth} B \\cite{hoare sicp}\n\n\\printbibliography",
-      " order:citation {numeric}",
+      "[order=citation]{numeric}",
     )
   assertInOrder(text, ["A[1]B[2,3]", "[1]Knuth", "[3]Abelson"])
 
@@ -604,7 +604,7 @@ wrongWords()
     ),
     (
       raw"\printbibliography[backreferences=yes]",
-      raw"\printbibliography: backreferences is true or false, not 'yes'",
+      raw"\printbibliography: backreferences is true or false, not 'yes'; it is written [backreferences]",
     ),
     (
       raw"\printbibliography[annotations=1]",
@@ -625,7 +625,7 @@ wrongWords()
 listsBySettings()
   val both = raw"\set bibliographybackreferences {true}\set bibliographyannotations {true}\cite{sicp}\printbibliography"
   assertHas(cited(both), "Citedonpage1.SICPNOTE")
-  val none = cited(both + " backreferences:off annotations:off")
+  val none = cited(both + "[backreferences=false, annotations=false]")
   assertLacks(none, "Cited")
   assertLacks(none, "SICPNOTE")
   assertHas(
