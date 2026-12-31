@@ -186,7 +186,7 @@ Several lists may stand in one document:
 | `\bibliographyentrystyle` | an entry | nothing |
 | `bibliographyentryabove` | the space above it | 2pt plus 1pt |
 | `bibliographyentryhang` | how far its other lines are set in | 18 |
-| `\bibliographyentryindent` | by number: how far the entries are set in | the indent of a list, or more |
+| `\bibliographyentryindent` | by number: how far the entries are set in | the widest number, and the space after it |
 | `\bibliographyentrynumberstyle`, `bibliographyentrynumbersep` | the number, and the space after it | nothing; 5 |
 | `\bibliographyauthorsstyle` | the names | nothing |
 | `\bibliographytitlestyle` | the title of a book or a journal | italic |

@@ -149,9 +149,9 @@ notesScheme()
     "{notes}",
   )
   assertHas(text, "Deaf.1Then,2andvanRhee3grew.")
-  assertHas(text, "1.CharlesDarwin,TheMould:WithObservations(London:Murray,1881),27.")
-  assertHas(text, "2.SeeDarwin,TheMould,12;VictorHensen,“Regenwurm?,”ZWZ28(1877):30.")
-  assertHas(text, "3.J.A.vanRhee,“TreeGrowth,”inSoil,ed.U.Lohm(NFR,1977),12–30.")
+  assertHas(text, "1CharlesDarwin,TheMould:WithObservations(London:Murray,1881),27.")
+  assertHas(text, "2SeeDarwin,TheMould,12;VictorHensen,“Regenwurm?,”ZWZ28(1877):30.")
+  assertHas(text, "3J.A.vanRhee,“TreeGrowth,”inSoil,ed.U.Lohm(NFR,1977),12–30.")
   assertHas(text, "Darwin,Charles.TheMould:WithObservations.London:Murray,1881.")
 
 @test("no ibid. reaches back over the beginning of a chapter")
@@ -174,20 +174,20 @@ ibidInChapters()
 notesInNotes()
   assertHas(
     wormed(raw"A.\footnote{So \cite[3]{plants}.}", "{notes}"),
-    "1.SoCharlesDarwin,ClimbingPlants(Murray,1887),3.",
+    "1SoCharlesDarwin,ClimbingPlants(Murray,1887),3.",
   )
   val twice = raw"A \cite{plants}. B \cite[4]{plants}. C \cite{hensen}. D \cite{plants}."
-  assertHas(wormed(twice, "{notes}"), "2.Darwin,ClimbingPlants,4.")
+  assertHas(wormed(twice, "{notes}"), "2Darwin,ClimbingPlants,4.")
   val ibid = wormed(raw"\set bibliographyibid {true}" + twice, "{notes}")
-  assertHas(ibid, "2.Ibid.,4.")
-  assertHas(ibid, "4.Darwin,ClimbingPlants.")
+  assertHas(ibid, "2Ibid.,4.")
+  assertHas(ibid, "4Darwin,ClimbingPlants.")
   // a footnote of the author's own between them
   assertHas(
     wormed(
       raw"\set bibliographyibid {true}A \cite{plants}. B\footnote{X.} C \cite{plants}.",
       "{notes}",
     ),
-    "3.Darwin,ClimbingPlants.",
+    "3Darwin,ClimbingPlants.",
   )
 
 @test("each chapter has its list, by number with numbers of its own, and the book has one of all")

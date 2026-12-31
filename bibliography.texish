@@ -143,7 +143,7 @@
 //     bibliographyentryabove              the space above each but the first, which the heading's own space parts from it
 //     bibliographyentryhang               how much further in the run-over lines of an entry without a number are
 //     bibliographyentryindent             by number, how far in the entries are, the numbers to their left:
-//                                         a list's indent, or more where the widest number needs it
+//                                         the widest number and the space after it
 //     \bibliographyentrynumberstyle, bibliographyentrynumbersep
 //                                         the number, and the space after it
 //
@@ -173,7 +173,7 @@
 \global\set bibliographyentryhang {18}
 \newcommand{\bibliographyentryindent}{
   \setbox bibNumberBox \hbox{\inplace\bibliographyentrynumberstyle[\numeral{\bibHighest}]}
-  \the{max(listindent, wd("bibNumberBox") + bibliographyentrynumbersep)}
+  \the{wd("bibNumberBox") + bibliographyentrynumbersep}
 }
 \newcommand{\bibliographyentrynumberstyle}{}
 \global\set bibliographyentrynumbersep {5}
